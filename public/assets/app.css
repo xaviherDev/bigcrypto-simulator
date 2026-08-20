@@ -164,6 +164,17 @@ h1, h2, h3, h4, h5, h6,
 .card.border-danger { border-color: rgba(255, 113, 133, 0.45) !important; }
 .border-secondary { border-color: var(--app-border) !important; }
 
+.bot-creator-disabled {
+    opacity: 0.78;
+    filter: saturate(0.55);
+}
+
+.bot-creator-disabled:hover {
+    border-color: var(--app-border) !important;
+    box-shadow: var(--app-shadow) !important;
+    transform: none;
+}
+
 .btn {
     border-radius: 0.68rem;
     font-weight: 650;

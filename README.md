@@ -48,6 +48,7 @@ En producción deben configurarse en `.env` antes de crear ese usuario.
 
 - Presupuesto fijo independiente, descontado del efectivo general al activar el bot.
 - Solo un bot activo por usuario y criptoactivo, y solo un Bot IA activo por usuario.
+- Un usuario no puede mantener simultáneamente bots IA y conservadores: debe detener el tipo activo antes de configurar el otro.
 - Modos `ALERT` (confirmación humana) y `AUTO` (ejecución automática).
 - Alertas visuales y sonoras con caducidad de 15 minutos.
 - Bot IA con Gemini 3.5 Flash-Lite: analiza 1m, 5m, 15m y 1h cada 15 minutos y devuelve BUY, SELL o HOLD, confianza, riesgo y justificación.

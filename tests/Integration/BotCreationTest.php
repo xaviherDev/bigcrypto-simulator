@@ -79,7 +79,17 @@ final class BotCreationTest extends TestCase
         self::assertIsInt($this->userId);
         $creator = new CreateBot($this->pdo);
 
-        $aiId = $creator->ai($this->userId, SupportedSymbol::BTC, '1000', '25', 'ALERT', '7');
+        $firstConservativeId = $creator->conservative(
+            $this->userId,
+            SupportedSymbol::BTC,
+            '1000',
+            '25',
+            'ALERT',
+            'PRICE_THRESHOLD',
+            ['interval' => '5m', 'price' => '50000', 'direction' => 'BELOW'],
+            '5',
+            '10',
+        );
         $conservativeId = $creator->conservative(
             $this->userId,
             SupportedSymbol::ETH,
@@ -92,8 +102,8 @@ final class BotCreationTest extends TestCase
             '10',
         );
 
-        self::assertGreaterThan(0, $aiId);
-        self::assertGreaterThan($aiId, $conservativeId);
+        self::assertGreaterThan(0, $firstConservativeId);
+        self::assertGreaterThan($firstConservativeId, $conservativeId);
         self::assertSame('8500.00000000', $this->cashBalance());
 
         $runtimeStates = $this->pdo->prepare(
@@ -114,8 +124,8 @@ final class BotCreationTest extends TestCase
         $stored = $bots->fetchAll();
 
         self::assertCount(2, $stored);
-        self::assertSame('AI', $stored[0]['type']);
-        self::assertSame('7', (string) $stored[0]['confidence_threshold']);
+        self::assertSame('CONSERVATIVE', $stored[0]['type']);
+        self::assertSame('PRICE_THRESHOLD', $stored[0]['rule_type']);
         self::assertSame('CONSERVATIVE', $stored[1]['type']);
         self::assertSame('SMA_CROSS', $stored[1]['rule_type']);
         self::assertSame(1, (int) $stored[1]['exit_on_opposite_signal']);
@@ -126,9 +136,9 @@ final class BotCreationTest extends TestCase
 
         try {
             $creator->ai($this->userId, SupportedSymbol::SOL, '100', '25', 'AUTO', '7');
-            self::fail('A second active AI bot should be rejected.');
+            self::fail('An AI bot should be rejected while conservative bots are active.');
         } catch (BotException $error) {
-            self::assertStringContainsString('Solo se permite un Bot IA', $error->getMessage());
+            self::assertStringContainsString('no pueden estar activos al mismo tiempo', $error->getMessage());
         }
 
         try {
@@ -149,6 +159,41 @@ final class BotCreationTest extends TestCase
         }
 
         self::assertSame('8500.00000000', $this->cashBalance());
+    }
+
+    public function testActiveAiBotBlocksConservativeConfiguration(): void
+    {
+        self::assertInstanceOf(PDO::class, $this->pdo);
+        self::assertIsInt($this->userId);
+        $creator = new CreateBot($this->pdo);
+        $aiId = $creator->ai($this->userId, SupportedSymbol::BTC, '1000', '25', 'ALERT', '7');
+        self::assertGreaterThan(0, $aiId);
+
+        try {
+            $creator->conservative(
+                $this->userId,
+                SupportedSymbol::ETH,
+                '500',
+                '40',
+                'AUTO',
+                'SMA_CROSS',
+                ['interval' => '15m', 'fast_period' => '9', 'slow_period' => '21'],
+                '5',
+                '10',
+            );
+            self::fail('A conservative bot should be rejected while an AI bot is active.');
+        } catch (BotException $error) {
+            self::assertStringContainsString('no pueden estar activos al mismo tiempo', $error->getMessage());
+        }
+
+        try {
+            $creator->ai($this->userId, SupportedSymbol::SOL, '100', '25', 'AUTO', '7');
+            self::fail('A second active AI bot should be rejected.');
+        } catch (BotException $error) {
+            self::assertStringContainsString('Solo se permite un Bot IA', $error->getMessage());
+        }
+
+        self::assertSame('9000.00000000', $this->cashBalance());
     }
 
     public function testRejectsBudgetAboveAvailableCash(): void

@@ -13,7 +13,7 @@
 | Bot Conservador | `ConservativeBotEngine`, evaluador técnico | `TechnicalSignalEvaluatorTest` |
 | Alerta y Automático | `BotAlertService`, dashboard | `BotTradingTest` |
 | Stop Loss y Take Profit | motor conservador | `BotTradingTest` |
-| Un bot por activo y un Bot IA | slots únicos MySQL | `BotCreationTest` |
+| Un bot por activo, un Bot IA y exclusividad entre tipos | slots únicos MySQL y validación transaccional | `BotCreationTest` |
 | Scheduler 1m e IA 15m | `bin/scheduler.php` | ejecución real y `scheduler_runs` |
 | Equity, PnL, ROI, fees y Win Rate | dashboard PHP/JavaScript | prueba visual en navegador |
 | Valoración individual de posiciones | tabla de posiciones en tiempo real | prueba visual en navegador |

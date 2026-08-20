@@ -34,6 +34,7 @@ conversión entre ambas monedas.
 
 - Solo puede existir un bot activo por usuario y símbolo.
 - Cada usuario solo puede tener un Bot IA activo en total.
+- Los bots IA y conservadores son mutuamente excluyentes por usuario. Pueden existir varios conservadores en activos distintos, pero ningún Bot IA mientras estén activos, y viceversa.
 - Puede tener bots conservadores activos en otros símbolos.
 - Cada bot recibe un presupuesto fijo en USD virtuales, indicado por el usuario
   al crearlo y descontado inmediatamente del efectivo general.

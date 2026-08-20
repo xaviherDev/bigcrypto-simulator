@@ -41,7 +41,7 @@ OK (35 tests, 163 assertions)
 
 - Registro, BCRYPT, sesión inicial y autenticación.
 - Límite y reserva de presupuestos de bots.
-- Exclusividad por activo y de Bot IA por usuario.
+- Exclusividad por activo, de Bot IA por usuario y entre bots IA/conservadores.
 - Compra, venta, cierre, alertas y detención de bots.
 - Evaluación única de velas cerradas y salidas de riesgo.
 - Caché y ventana de ejecución del Bot IA.
