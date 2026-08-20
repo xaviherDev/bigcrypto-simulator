@@ -7,6 +7,16 @@ Fecha de última ejecución completa: 20 de agosto de 2026.
 El proyecto usa PHPUnit 12 con pruebas unitarias y de integración. La suite se
 configura mediante `phpunit.xml` y carga el mismo autoload PSR-4 que la aplicación.
 
+Las pruebas de integración usan obligatoriamente una base independiente indicada
+por `TEST_DB_DATABASE`; el bootstrap rechaza ejecutarlas si coincide con la base
+de desarrollo. Para MAMP:
+
+```sql
+CREATE DATABASE crypto_simulator_test CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+```
+
+Después se importa `database/schema.sql` en `crypto_simulator_test`.
+
 ```bash
 /Applications/MAMP/bin/php/php8.4.17/bin/php vendor/bin/phpunit --testdox
 ```
@@ -39,8 +49,8 @@ OK (35 tests, 163 assertions)
 - Market, Limit, reservas, cancelación y matching.
 - Hard Reset, archivado y nueva sesión limpia.
 
-Las pruebas crean usuarios aleatorios y eliminan sus datos en `tearDown`, sin
-modificar la cuenta de demostración.
+Las pruebas crean usuarios aleatorios dentro de `crypto_simulator_test` y eliminan
+sus datos en `tearDown`. Nunca leen ni modifican la cuenta de demostración.
 
 ## Pruebas externas verificadas
 
@@ -54,6 +64,16 @@ Diagnóstico de IA manual, sin crear bots ni operaciones:
 ```bash
 /Applications/MAMP/bin/php/php8.4.17/bin/php bin/check-ai.php BTCUSDT
 ```
+
+Prueba determinista de notificación para un bot activo en modo Alerta:
+
+```bash
+/Applications/MAMP/bin/php/php8.4.17/bin/php bin/create-test-alert.php BOT_ID
+```
+
+El comando solo funciona con `APP_ENV=local`. Crea una alerta BUY si el bot no
+tiene posición o SELL si ya la tiene. El dashboard la detecta en un máximo de
+30 segundos; puede rechazarse para probar la interfaz sin ejecutar operaciones.
 
 ## Pruebas antes de entregar
 

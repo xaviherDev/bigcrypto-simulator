@@ -192,7 +192,21 @@ Ejecución manual:
 
 La configuración exacta está en [docs/DEPLOYMENT_PLESK.md](docs/DEPLOYMENT_PLESK.md).
 
+Para comprobar localmente el aviso visual y sonoro de un bot en modo Alerta sin
+esperar a que aparezca una señal real:
+
+```bash
+/Applications/MAMP/bin/php/php8.4.17/bin/php bin/create-test-alert.php BOT_ID
+```
+
 ## Pruebas
+
+Las pruebas de integración requieren una base separada. Crea
+`crypto_simulator_test`, importa `database/schema.sql` y define en `.env`:
+
+```dotenv
+TEST_DB_DATABASE=crypto_simulator_test
+```
 
 ```bash
 composer test
