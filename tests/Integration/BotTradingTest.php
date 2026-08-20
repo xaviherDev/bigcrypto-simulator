@@ -345,6 +345,20 @@ final class BotTradingTest extends TestCase
             $cache->fetch(),
         );
 
+        $decisionLog = $this->pdo->prepare(
+            "SELECT context FROM bot_logs
+             WHERE bot_config_id = :bot_id AND event_type = 'AI_DECISION'
+             ORDER BY id DESC LIMIT 1",
+        );
+        $decisionLog->execute(['bot_id' => $botId]);
+        $decisionContext = json_decode((string) $decisionLog->fetchColumn(), true, 512, JSON_THROW_ON_ERROR);
+        self::assertSame('BUY', $decisionContext['decision']);
+        self::assertSame(8, $decisionContext['confidence']);
+        self::assertSame(4, $decisionContext['risk']);
+        self::assertSame('TRADE_EXECUTED', $decisionContext['outcome']);
+        self::assertIsInt($decisionContext['order_id']);
+        self::assertNull($decisionContext['alert_id']);
+
         $position = $this->pdo->prepare(
             'SELECT quantity_available FROM portfolio WHERE bot_config_id = :bot_id',
         );

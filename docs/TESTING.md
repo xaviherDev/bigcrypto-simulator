@@ -45,6 +45,7 @@ OK (35 tests, 163 assertions)
 - Compra, venta, cierre, alertas y detención de bots.
 - Evaluación única de velas cerradas y salidas de riesgo.
 - Caché y ventana de ejecución del Bot IA.
+- Trazabilidad estructurada de cada decisión IA y enlace con la orden virtual ejecutada.
 - Comisiones configurables.
 - Market, Limit, reservas, cancelación y matching.
 - Hard Reset, archivado y nueva sesión limpia.

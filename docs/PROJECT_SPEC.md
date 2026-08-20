@@ -75,6 +75,8 @@ conversión entre ambas monedas.
 - Caché compartida por símbolo y ventana temporal.
 - Límite diario configurable de 600 solicitudes.
 - Ante cuota agotada, error o respuesta inválida: HOLD y registro del motivo.
+- Cada evaluación queda auditada como `AI_DECISION`, enlazada con la alerta u orden que haya generado. La vista de detalle permite revisar confianza, riesgo, explicación, respuesta del usuario a la alerta y operación virtual resultante.
+- El consumo muestra solicitudes frente al límite diario interno y suma los tokens de entrada/salida informados por `usageMetadata`; no se presenta como cuota contractual restante del proveedor.
 - La clave se almacena únicamente en `.env`.
 
 ## Bot Conservador

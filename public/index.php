@@ -432,6 +432,125 @@ if ($path === '/login') {
     exit;
 }
 
+if ($path === '/bots/ai/history' && $method === 'GET') {
+    $userId = requireUser($authSession);
+    $botId = filter_var($_GET['bot_id'] ?? null, FILTER_VALIDATE_INT);
+
+    if ($botId === false || $botId < 1) {
+        http_response_code(404);
+        renderPage('Bot IA no encontrado', static function (): void {
+            ?><div class="alert alert-danger">El Bot IA indicado no es válido.</div><a class="btn btn-primary" href="/dashboard">Volver al panel</a><?php
+        });
+        exit;
+    }
+
+    $botStatement = $pdo->prepare(
+        "SELECT b.id, b.name, b.symbol, b.status, b.operation_mode, b.confidence_threshold,
+                b.started_at, b.stopped_at, b.last_evaluated_at, s.sequence_number
+         FROM bot_config b
+         INNER JOIN simulation_sessions s ON s.id = b.session_id
+         WHERE b.id = :bot_id AND b.user_id = :user_id AND b.type = 'AI'
+         LIMIT 1",
+    );
+    $botStatement->execute(['bot_id' => $botId, 'user_id' => $userId]);
+    $aiBot = $botStatement->fetch();
+
+    if (!is_array($aiBot)) {
+        http_response_code(404);
+        renderPage('Bot IA no encontrado', static function (): void {
+            ?><div class="alert alert-danger">No existe ese Bot IA en tu cuenta.</div><a class="btn btn-primary" href="/dashboard">Volver al panel</a><?php
+        });
+        exit;
+    }
+
+    (new BotAlertService($pdo))->expireAll();
+    $logsStatement = $pdo->prepare(
+        "SELECT id, level, event_type, message, context, created_at
+         FROM bot_logs
+         WHERE bot_config_id = :bot_id AND user_id = :user_id
+           AND event_type IN ('AI_DECISION', 'AI_HOLD', 'AI_HOLD_NO_POSITION', 'AI_EVALUATION_ERROR')
+         ORDER BY created_at DESC, id DESC
+         LIMIT 100",
+    );
+    $logsStatement->execute(['bot_id' => $botId, 'user_id' => $userId]);
+    $aiDecisions = array_map(static function (array $row): array {
+        try {
+            $row['details'] = is_string($row['context'])
+                ? json_decode($row['context'], true, 512, JSON_THROW_ON_ERROR)
+                : [];
+        } catch (JsonException) {
+            $row['details'] = [];
+        }
+
+        return $row;
+    }, $logsStatement->fetchAll());
+
+    $alertsHistoryStatement = $pdo->prepare(
+        "SELECT id, signal_type, trigger_price, message, status, expires_at, responded_at, created_at
+         FROM bot_alerts
+         WHERE bot_config_id = :bot_id AND user_id = :user_id
+         ORDER BY created_at DESC, id DESC
+         LIMIT 100",
+    );
+    $alertsHistoryStatement->execute(['bot_id' => $botId, 'user_id' => $userId]);
+    $aiAlerts = $alertsHistoryStatement->fetchAll();
+
+    $botTransactionsStatement = $pdo->prepare(
+        "SELECT id, order_id, side, price, quantity, gross_amount, fee_amount, net_amount,
+                realized_pnl, created_at
+         FROM transactions
+         WHERE bot_config_id = :bot_id AND user_id = :user_id
+         ORDER BY created_at DESC, id DESC
+         LIMIT 100",
+    );
+    $botTransactionsStatement->execute(['bot_id' => $botId, 'user_id' => $userId]);
+    $aiTransactions = $botTransactionsStatement->fetchAll();
+
+    $usageDate = gmdate('Y-m-d');
+    $usageStatement = $pdo->prepare('SELECT request_count FROM ai_usage_daily WHERE usage_date = :usage_date');
+    $usageStatement->execute(['usage_date' => $usageDate]);
+    $requestCount = (int) ($usageStatement->fetchColumn() ?: 0);
+    $dailyLimit = max(1, Env::int('AI_DAILY_REQUEST_LIMIT', 600));
+    $provider = Env::string('AI_PROVIDER', 'gemini');
+    $model = Env::string('AI_MODEL', 'gemini-3.5-flash-lite');
+    $tokenStatement = $pdo->prepare(
+        'SELECT response_payload FROM ai_analysis_cache
+         WHERE provider = :provider AND model = :model AND DATE(created_at) = :usage_date
+           AND response_payload IS NOT NULL',
+    );
+    $tokenStatement->execute(['provider' => $provider, 'model' => $model, 'usage_date' => $usageDate]);
+    $tokenUsage = ['prompt' => 0, 'output' => 0, 'total' => 0];
+
+    foreach ($tokenStatement->fetchAll(PDO::FETCH_COLUMN) as $payload) {
+        try {
+            $metadata = json_decode((string) $payload, true, 512, JSON_THROW_ON_ERROR)['usageMetadata'] ?? [];
+            $tokenUsage['prompt'] += (int) ($metadata['promptTokenCount'] ?? 0);
+            $tokenUsage['output'] += (int) ($metadata['candidatesTokenCount'] ?? 0);
+            $tokenUsage['total'] += (int) ($metadata['totalTokenCount'] ?? 0);
+        } catch (JsonException) {
+            continue;
+        }
+    }
+
+    renderAiBotHistory(
+        $aiBot,
+        $aiDecisions,
+        $aiAlerts,
+        $aiTransactions,
+        [
+            'date' => $usageDate,
+            'requests' => $requestCount,
+            'limit' => $dailyLimit,
+            'remaining' => max(0, $dailyLimit - $requestCount),
+            'remaining_percent' => max(0.0, min(100.0, (($dailyLimit - $requestCount) / $dailyLimit) * 100)),
+            'provider' => $provider,
+            'model' => $model,
+            ...$tokenUsage,
+        ],
+    );
+    exit;
+}
+
 if ($path === '/dashboard') {
     $userId = requireUser($authSession);
     $statement = $pdo->prepare(
@@ -1045,6 +1164,7 @@ function renderDashboard(
                                     <div class="d-flex justify-content-between"><span class="text-secondary">Win Rate</span><strong><?= number_format($winRate, 1, ',', '.') ?>% (<?= (int) $bot['winning_trades'] ?>/<?= (int) $bot['closed_trades'] ?>)</strong></div>
                                     <?php if ($bot['type'] === 'AI'): ?>
                                         <div class="d-flex justify-content-between"><span class="text-secondary">Confianza mínima</span><strong><?= (int) $bot['confidence_threshold'] ?>/10</strong></div>
+                                        <a class="btn btn-info btn-sm w-100 mt-3" href="/bots/ai/history?bot_id=<?= (int) $bot['id'] ?>">Ver decisiones y consumo IA</a>
                                     <?php else: ?>
                                         <div class="d-flex justify-content-between"><span class="text-secondary">Regla</span><strong><?= Escape::html((string) $bot['rule_type']) ?></strong></div>
                                         <div class="d-flex justify-content-between"><span class="text-secondary">SL / TP</span><strong><?= number_format((float) $bot['stop_loss_percent'], 1, ',', '.') ?>% / <?= number_format((float) $bot['take_profit_percent'], 1, ',', '.') ?>%</strong></div>
@@ -1378,6 +1498,176 @@ function renderDashboard(
         <div class="alert alert-warning mt-4 mb-0">Aplicación educativa: no utiliza dinero real ni ofrece asesoramiento financiero.</div>
         <script src="/assets/vendor/lightweight-charts-5.2.0.js" defer></script>
         <script src="/assets/dashboard.js?v=<?= (int) filemtime(__DIR__ . '/assets/dashboard.js') ?>" defer></script>
+        <?php
+    });
+}
+
+/**
+ * @param list<array<string, mixed>> $decisions
+ * @param list<array<string, mixed>> $alerts
+ * @param list<array<string, mixed>> $transactions
+ * @param array<string, int|float|string> $usage
+ */
+function renderAiBotHistory(array $bot, array $decisions, array $alerts, array $transactions, array $usage): void
+{
+    $alertsById = [];
+
+    foreach ($alerts as $alert) {
+        $alertsById[(int) $alert['id']] = $alert;
+    }
+
+    renderPage('Decisiones del Bot IA', static function () use ($bot, $decisions, $alerts, $alertsById, $transactions, $usage): void {
+        ?>
+        <nav class="navbar navbar-expand border-bottom border-secondary mb-4">
+            <a class="navbar-brand text-light fw-bold" href="/dashboard">Crypto Simulator</a>
+            <a class="btn btn-outline-light btn-sm ms-auto" href="/dashboard">Volver al panel</a>
+        </nav>
+
+        <div class="d-flex flex-wrap align-items-end justify-content-between gap-3 mb-4">
+            <div>
+                <p class="text-info text-uppercase small fw-bold mb-1">Explicabilidad y auditoría</p>
+                <h1 class="h2 mb-1"><?= Escape::html((string) $bot['name']) ?></h1>
+                <p class="text-secondary mb-0">
+                    #<?= (int) $bot['id'] ?> · <?= Escape::html((string) $bot['symbol']) ?> ·
+                    <?= Escape::html((string) $bot['operation_mode']) ?> · confianza mínima <?= (int) $bot['confidence_threshold'] ?>/10
+                </p>
+            </div>
+            <div class="d-flex gap-2 align-items-center">
+                <span class="badge <?= $bot['status'] === 'ACTIVE' ? 'text-bg-success' : 'text-bg-secondary' ?>"><?= Escape::html((string) $bot['status']) ?></span>
+                <a class="btn btn-info btn-sm" href="/bots/ai/history?bot_id=<?= (int) $bot['id'] ?>">Actualizar datos</a>
+            </div>
+        </div>
+
+        <section class="row g-3 mb-4" aria-labelledby="ai-consumption-heading">
+            <div class="col-12"><h2 class="h4 mb-0" id="ai-consumption-heading">Consumo de IA hoy <span class="small text-secondary">(UTC)</span></h2></div>
+            <div class="col-md-4">
+                <article class="card bg-black text-light border-info h-100"><div class="card-body">
+                    <p class="text-secondary mb-1">Peticiones internas</p>
+                    <p class="display-6 fw-semibold mb-2"><?= (int) $usage['requests'] ?> <span class="fs-6 text-secondary">de <?= (int) $usage['limit'] ?></span></p>
+                    <div class="progress" role="progressbar" aria-label="Cuota diaria restante" aria-valuenow="<?= number_format((float) $usage['remaining_percent'], 0, '.', '') ?>" aria-valuemin="0" aria-valuemax="100">
+                        <div class="progress-bar bg-info" style="width: <?= number_format((float) $usage['remaining_percent'], 2, '.', '') ?>%"></div>
+                    </div>
+                    <p class="small text-secondary mt-2 mb-0"><?= (int) $usage['remaining'] ?> peticiones disponibles · <?= number_format((float) $usage['remaining_percent'], 1, ',', '.') ?>% restante</p>
+                </div></article>
+            </div>
+            <div class="col-md-4">
+                <article class="card bg-black text-light border-secondary h-100"><div class="card-body">
+                    <p class="text-secondary mb-1">Tokens procesados</p>
+                    <p class="display-6 fw-semibold mb-2"><?= number_format((int) $usage['total'], 0, ',', '.') ?></p>
+                    <p class="small text-secondary mb-0">Entrada: <?= number_format((int) $usage['prompt'], 0, ',', '.') ?> · Salida: <?= number_format((int) $usage['output'], 0, ',', '.') ?></p>
+                </div></article>
+            </div>
+            <div class="col-md-4">
+                <article class="card bg-black text-light border-secondary h-100"><div class="card-body">
+                    <p class="text-secondary mb-1">Integración activa</p>
+                    <p class="h5 mb-2"><?= Escape::html((string) $usage['provider']) ?></p>
+                    <p class="small text-secondary mb-0"><?= Escape::html((string) $usage['model']) ?></p>
+                </div></article>
+            </div>
+            <div class="col-12">
+                <div class="alert alert-info mb-0 small"><strong>Cómo interpretar la cuota:</strong> el porcentaje corresponde al límite preventivo configurado en esta plataforma. Gemini informa de los tokens consumidos por petición, pero no ofrece un contador contractual fiable de “tokens restantes” de la capa gratuita.</div>
+            </div>
+        </section>
+
+        <section class="card bg-black text-light border-info mb-4" aria-labelledby="ai-decisions-heading">
+            <div class="card-body p-4">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                    <div><p class="text-info text-uppercase small fw-bold mb-1">Razonamiento del modelo</p><h2 class="h4 mb-0" id="ai-decisions-heading">Historial de decisiones</h2></div>
+                    <span class="badge text-bg-secondary"><?= count($decisions) ?> evaluaciones</span>
+                </div>
+                <?php if ($decisions === []): ?>
+                    <p class="text-secondary mb-0">Todavía no hay evaluaciones registradas para este bot. Se generará una al ejecutar el planificador en su siguiente ventana de 15 minutos.</p>
+                <?php else: ?>
+                    <div class="table-responsive">
+                        <table class="table table-dark table-hover align-middle mb-0">
+                            <thead><tr><th>Fecha</th><th>Decisión</th><th>Confianza</th><th>Riesgo</th><th>Respuesta de la IA</th><th>Resultado en la plataforma</th></tr></thead>
+                            <tbody>
+                            <?php foreach ($decisions as $decisionRow): ?>
+                                <?php
+                                $details = is_array($decisionRow['details']) ? $decisionRow['details'] : [];
+                                $decision = strtoupper((string) ($details['decision'] ?? ($decisionRow['event_type'] === 'AI_EVALUATION_ERROR' ? 'ERROR' : 'HOLD')));
+                                $outcome = (string) ($details['outcome'] ?? match ((string) $decisionRow['event_type']) {
+                                    'AI_EVALUATION_ERROR' => 'FAILED',
+                                    'AI_HOLD_NO_POSITION' => 'NO_POSITION',
+                                    default => 'HOLD',
+                                });
+                                $outcomeLabel = match ($outcome) {
+                                    'TRADE_EXECUTED' => 'Compraventa virtual ejecutada',
+                                    'ALERT_CREATED' => 'Alerta creada',
+                                    'ALERT_ALREADY_PENDING' => 'Ya existía una alerta pendiente',
+                                    'LOW_CONFIDENCE' => 'Confianza inferior al umbral',
+                                    'NO_POSITION' => 'Sin posición disponible para vender',
+                                    'POSITION_ALREADY_OPEN' => 'Posición ya abierta',
+                                    'QUOTA_BLOCKED' => 'Bloqueada por límite diario',
+                                    'FAILED' => 'Error en el análisis',
+                                    default => 'Sin operación (HOLD)',
+                                };
+                                $alertId = isset($details['alert_id']) ? (int) $details['alert_id'] : 0;
+                                $linkedAlert = $alertId > 0 ? ($alertsById[$alertId] ?? null) : null;
+                                ?>
+                                <tr>
+                                    <td class="text-nowrap"><?= Escape::html((string) $decisionRow['created_at']) ?> UTC</td>
+                                    <td><span class="badge <?= match ($decision) { 'BUY' => 'text-bg-success', 'SELL', 'ERROR' => 'text-bg-danger', default => 'text-bg-secondary' } ?>"><?= Escape::html($decision) ?></span></td>
+                                    <td><?= isset($details['confidence']) ? (int) $details['confidence'] . '/10' : '—' ?></td>
+                                    <td><?= isset($details['risk']) ? (int) $details['risk'] . '/10' : '—' ?></td>
+                                    <td class="bot-log-message"><?= Escape::html((string) ($details['explanation'] ?? $decisionRow['message'])) ?></td>
+                                    <td>
+                                        <strong><?= Escape::html($outcomeLabel) ?></strong>
+                                        <?php if (isset($details['order_id']) && $details['order_id'] !== null): ?><br><span class="small text-secondary">Orden #<?= (int) $details['order_id'] ?></span><?php endif; ?>
+                                        <?php if ($linkedAlert !== null): ?>
+                                            <br><span class="badge mt-1 <?= match ($linkedAlert['status']) { 'ACCEPTED' => 'text-bg-success', 'REJECTED' => 'text-bg-danger', 'PENDING' => 'text-bg-warning', default => 'text-bg-secondary' } ?>">
+                                                Alerta #<?= $alertId ?> · <?= match ($linkedAlert['status']) { 'ACCEPTED' => 'aceptada y ejecutada', 'REJECTED' => 'rechazada', 'PENDING' => 'pendiente', default => 'caducada' } ?>
+                                            </span>
+                                        <?php endif; ?>
+                                    </td>
+                                </tr>
+                            <?php endforeach; ?>
+                            </tbody>
+                        </table>
+                    </div>
+                <?php endif; ?>
+            </div>
+        </section>
+
+        <div class="row g-4">
+            <div class="col-xl-6">
+                <section class="card bg-black text-light border-warning h-100" aria-labelledby="ai-alerts-history-heading"><div class="card-body p-4">
+                    <h2 class="h4" id="ai-alerts-history-heading">Alertas emitidas</h2>
+                    <?php if ($alerts === []): ?><p class="text-secondary mb-0">Este bot aún no ha emitido alertas.</p><?php else: ?>
+                        <div class="table-responsive"><table class="table table-dark table-hover align-middle mb-0">
+                            <thead><tr><th>Fecha</th><th>Señal</th><th>Precio</th><th>Estado</th></tr></thead><tbody>
+                            <?php foreach ($alerts as $alert): ?><tr>
+                                <td class="text-nowrap"><?= Escape::html((string) $alert['created_at']) ?></td>
+                                <td><span class="badge <?= $alert['signal_type'] === 'BUY' ? 'text-bg-success' : 'text-bg-danger' ?>"><?= Escape::html((string) $alert['signal_type']) ?></span></td>
+                                <td>$<?= number_format((float) $alert['trigger_price'], 4, ',', '.') ?></td>
+                                <td><span class="badge <?= match ($alert['status']) { 'ACCEPTED' => 'text-bg-success', 'REJECTED' => 'text-bg-danger', 'PENDING' => 'text-bg-warning', default => 'text-bg-secondary' } ?>"><?= match ($alert['status']) { 'ACCEPTED' => 'Aceptada y ejecutada', 'REJECTED' => 'Rechazada', 'PENDING' => 'Pendiente', default => 'Caducada' } ?></span></td>
+                            </tr><?php endforeach; ?>
+                            </tbody>
+                        </table></div>
+                    <?php endif; ?>
+                </div></section>
+            </div>
+            <div class="col-xl-6">
+                <section class="card bg-black text-light border-success h-100" aria-labelledby="ai-trades-history-heading"><div class="card-body p-4">
+                    <h2 class="h4" id="ai-trades-history-heading">Operaciones virtuales ejecutadas</h2>
+                    <?php if ($transactions === []): ?><p class="text-secondary mb-0">Este bot aún no ha ejecutado compraventas.</p><?php else: ?>
+                        <div class="table-responsive"><table class="table table-dark table-hover align-middle mb-0">
+                            <thead><tr><th>Fecha</th><th>Orden</th><th>Operación</th><th>Precio</th><th>Comisión</th><th>PnL</th></tr></thead><tbody>
+                            <?php foreach ($transactions as $transaction): ?><tr>
+                                <td class="text-nowrap"><?= Escape::html((string) $transaction['created_at']) ?></td>
+                                <td>#<?= (int) $transaction['order_id'] ?></td>
+                                <td><span class="badge <?= $transaction['side'] === 'BUY' ? 'text-bg-success' : 'text-bg-danger' ?>"><?= Escape::html((string) $transaction['side']) ?></span></td>
+                                <td>$<?= number_format((float) $transaction['price'], 4, ',', '.') ?></td>
+                                <td>$<?= number_format((float) $transaction['fee_amount'], 4, ',', '.') ?></td>
+                                <td><?= $transaction['realized_pnl'] === null ? '—' : '$' . number_format((float) $transaction['realized_pnl'], 2, ',', '.') ?></td>
+                            </tr><?php endforeach; ?>
+                            </tbody>
+                        </table></div>
+                    <?php endif; ?>
+                </div></section>
+            </div>
+        </div>
+        <div class="alert alert-warning mt-4 mb-0">Todas las operaciones mostradas son simuladas. No se emplea dinero real ni se ofrece asesoramiento financiero.</div>
         <?php
     });
 }

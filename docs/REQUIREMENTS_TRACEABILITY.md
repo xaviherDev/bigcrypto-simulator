@@ -9,6 +9,7 @@
 | Comisiones configurables | `CommissionCalculator`, `UpdateTradingFees` | tests de comisiones |
 | Reservas de efectivo/activos | tablas `orders` y `portfolio` | `TradingFlowTest` |
 | Bot IA multitemporal | `AiBotEngine`, `GeminiClient` | `AiAnalysisTest`, prueba Gemini real |
+| Explicabilidad y consumo del Bot IA | `/bots/ai/history`, `AI_DECISION`, `usageMetadata` | `BotTradingTest`, revisión visual |
 | Bot Conservador | `ConservativeBotEngine`, evaluador técnico | `TechnicalSignalEvaluatorTest` |
 | Alerta y Automático | `BotAlertService`, dashboard | `BotTradingTest` |
 | Stop Loss y Take Profit | motor conservador | `BotTradingTest` |

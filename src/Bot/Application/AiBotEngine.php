@@ -248,11 +248,16 @@ final class AiBotEngine
             $analysis['explanation'],
         );
 
+        $outcome = 'HOLD';
+        $orderId = null;
+        $alertId = null;
+
         if ($eligible && (($decision === 'BUY' && !$hasPosition) || ($decision === 'SELL' && $hasPosition))) {
             if ($bot['operation_mode'] === 'AUTO') {
-                $decision === 'BUY'
+                $orderId = $decision === 'BUY'
                     ? $this->trades->buy((int) $bot['user_id'], (int) $bot['id'], $price, $reason)
                     : $this->trades->sell((int) $bot['user_id'], (int) $bot['id'], $price, $reason);
+                $outcome = 'TRADE_EXECUTED';
                 ++$result['trades'];
             } else {
                 $alertId = $this->alerts->create(
@@ -265,13 +270,41 @@ final class AiBotEngine
                 );
 
                 if ($alertId !== null) {
+                    $outcome = 'ALERT_CREATED';
                     ++$result['alerts'];
+                } else {
+                    $outcome = 'ALERT_ALREADY_PENDING';
                 }
             }
         } else {
-            $eventType = $decision === 'SELL' && !$hasPosition ? 'AI_HOLD_NO_POSITION' : 'AI_HOLD';
-            $this->log((int) $bot['id'], (int) $bot['user_id'], 'INFO', $eventType, $reason, $analysis);
+            $outcome = match (true) {
+                $analysis['status'] !== 'SUCCESS' => $analysis['status'],
+                !$eligible => 'LOW_CONFIDENCE',
+                $decision === 'SELL' && !$hasPosition => 'NO_POSITION',
+                $decision === 'BUY' && $hasPosition => 'POSITION_ALREADY_OPEN',
+                default => 'HOLD',
+            };
         }
+
+        $this->log(
+            (int) $bot['id'],
+            (int) $bot['user_id'],
+            $analysis['status'] === 'SUCCESS' ? 'INFO' : 'WARNING',
+            'AI_DECISION',
+            $reason,
+            [
+                ...$analysis,
+                'outcome' => $outcome,
+                'operation_mode' => (string) $bot['operation_mode'],
+                'confidence_threshold' => (int) $bot['confidence_threshold'],
+                'eligible' => $eligible,
+                'had_position' => $hasPosition,
+                'price' => $price,
+                'order_id' => $orderId,
+                'alert_id' => $alertId,
+                'window_epoch' => $windowEpoch,
+            ],
+        );
 
         $state = $this->pdo->prepare(
             'UPDATE bot_runtime_state
