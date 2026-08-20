@@ -30,7 +30,7 @@ final class RegisterUser
             );
             $counter->execute();
 
-            if ((int) $counter->fetchColumn() >= Env::int('MAX_REGISTERED_USERS', 10)) {
+            if ((int) $counter->fetchColumn() >= Env::int('MAX_REGISTERED_USERS', 5)) {
                 throw new AuthException('El límite de usuarios de demostración ha sido alcanzado.');
             }
 
@@ -110,4 +110,3 @@ final class RegisterUser
         }
     }
 }
-

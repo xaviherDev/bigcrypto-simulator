@@ -2,7 +2,7 @@
 
 | Requisito | Implementación | Verificación |
 |---|---|---|
-| Registro, login y máximo 10 usuarios | `src/Auth`, `system_counters` | `AuthFlowTest`, `BotCreationTest` |
+| Registro, login y máximo 5 usuarios | `src/Auth`, `system_counters` | `AuthFlowTest`, `BotCreationTest` |
 | Saldo inicial y Hard Reset archivado | `src/Account`, `simulation_sessions` | `ResetAccountTest` |
 | Seis activos y velas 1m/5m/15m/1h | `src/Market`, Lightweight Charts | `KlineMapperTest`, prueba navegador |
 | Market, Limit y Stop Loss | `TradeService`, `OrderMatchingEngine` | `TradingFlowTest`, `OrderTriggerTest` |

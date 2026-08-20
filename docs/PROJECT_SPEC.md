@@ -14,7 +14,8 @@ conversión entre ambas monedas.
 
 ## Alcance funcional
 
-- Registro y autenticación seguros, con un máximo global de 10 usuarios.
+- Registro y autenticación seguros, con un máximo global de 5 usuarios.
+- Este máximo, combinado con un Bot IA por usuario y una evaluación cada 15 minutos, limita el consumo teórico del planificador a 480 solicitudes diarias frente a las 500 RPD disponibles en Gemini.
 - Saldo inicial configurable entre 1.000 y 1.000.000 USD; 10.000 USD por defecto.
 - Sesiones históricas de simulación y Hard Reset con archivado, no borrado. El
   usuario confirma escribiendo `REINICIAR`; no se solicita la contraseña.

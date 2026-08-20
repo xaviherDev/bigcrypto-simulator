@@ -6,6 +6,7 @@ namespace Tests\Integration;
 
 use App\Auth\Application\AuthenticateUser;
 use App\Auth\Application\RegisterUser;
+use App\Auth\Domain\AuthException;
 use App\Auth\Infrastructure\LoginRateLimiter;
 use App\Shared\Infrastructure\Database;
 use PDO;
@@ -97,5 +98,51 @@ final class AuthFlowTest extends TestCase
         self::assertSame($this->userId, $authenticated['id']);
         self::assertSame($this->email, $authenticated['email']);
     }
-}
 
+    public function testRejectsRegistrationWhenFiveUsersAreAlreadyRegistered(): void
+    {
+        self::assertInstanceOf(PDO::class, $this->pdo);
+        $originalLimit = $_ENV['MAX_REGISTERED_USERS'] ?? null;
+        $originalCount = (int) $this->pdo->query(
+            "SELECT counter_value FROM system_counters WHERE counter_key = 'registered_users'",
+        )->fetchColumn();
+        $this->pdo->exec(
+            "UPDATE system_counters SET counter_value = 5 WHERE counter_key = 'registered_users'",
+        );
+        $_ENV['MAX_REGISTERED_USERS'] = '5';
+        $unexpectedUserId = null;
+        $caught = null;
+
+        try {
+            $unexpectedUserId = (new RegisterUser($this->pdo))->execute(
+                'Sixth User',
+                $this->email,
+                'SecureDemo!2026',
+                '10000',
+            );
+        } catch (AuthException $error) {
+            $caught = $error;
+        } finally {
+            if (is_int($unexpectedUserId)) {
+                $this->pdo->prepare('DELETE FROM simulation_sessions WHERE user_id = :user_id')
+                    ->execute(['user_id' => $unexpectedUserId]);
+                $this->pdo->prepare('DELETE FROM users WHERE id = :user_id')
+                    ->execute(['user_id' => $unexpectedUserId]);
+            }
+
+            $restore = $this->pdo->prepare(
+                "UPDATE system_counters SET counter_value = :count WHERE counter_key = 'registered_users'",
+            );
+            $restore->execute(['count' => $originalCount]);
+
+            if ($originalLimit === null) {
+                unset($_ENV['MAX_REGISTERED_USERS']);
+            } else {
+                $_ENV['MAX_REGISTERED_USERS'] = $originalLimit;
+            }
+        }
+
+        self::assertInstanceOf(AuthException::class, $caught);
+        self::assertSame('El límite de usuarios de demostración ha sido alcanzado.', $caught->getMessage());
+    }
+}

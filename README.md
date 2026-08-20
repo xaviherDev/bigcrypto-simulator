@@ -26,7 +26,8 @@ En producción deben configurarse en `.env` antes de crear ese usuario.
 
 ### Cuenta y seguridad
 
-- Registro limitado globalmente a 10 usuarios.
+- Registro limitado globalmente a 5 usuarios para proteger la cuota compartida de Gemini.
+- Con un único Bot IA por usuario y evaluaciones cada 15 minutos, el máximo teórico del planificador es de 480 solicitudes diarias, por debajo del límite del proyecto de 500 RPD.
 - Saldo inicial personalizable entre 1.000 y 1.000.000 USD virtuales; 10.000 por defecto.
 - Autenticación con contraseñas BCRYPT y limitación de intentos por IP/correo.
 - Consultas PDO parametrizadas, validación de entrada y escape de salida contra SQLi y XSS.
