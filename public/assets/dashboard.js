@@ -15,7 +15,8 @@
     let selectedSymbol = symbolSelect.value;
     let selectedInterval = '1m';
     let requestSequence = 0;
-    let marketRefreshInProgress = false;
+    let renderedChartKey = null;
+    let chartRequestsInFlight = 0;
 
     const chart = LightweightCharts.createChart(chartContainer, {
         autoSize: true,
@@ -213,30 +214,58 @@
     };
 
     const loadChart = async (fitContent = true) => {
+        if (!fitContent && chartRequestsInFlight > 0) {
+            return;
+        }
+
         const sequence = ++requestSequence;
+        const symbol = selectedSymbol;
+        const interval = selectedInterval;
+        const chartKey = `${symbol}:${interval}`;
+        const requiresFullReload = fitContent || renderedChartKey !== chartKey;
+        ++chartRequestsInFlight;
         showError();
 
         try {
             const query = new URLSearchParams({
-                symbol: selectedSymbol,
-                interval: selectedInterval,
-                limit: fitContent ? '200' : '2',
+                symbol,
+                interval,
+                limit: requiresFullReload ? '200' : '2',
             });
             const payload = await fetchJson(`/api/market/klines?${query}`);
 
-            if (sequence !== requestSequence || payload.candles.length === 0) {
+            if (
+                sequence !== requestSequence
+                || symbol !== selectedSymbol
+                || interval !== selectedInterval
+                || payload.candles.length === 0
+            ) {
                 return;
             }
 
-            if (fitContent) {
+            if (requiresFullReload) {
                 candleSeries.setData(payload.candles);
                 updateTransactionMarkers(payload.candles);
                 chart.timeScale().fitContent();
+                renderedChartKey = chartKey;
             } else {
-                candleSeries.update(payload.candles[payload.candles.length - 1]);
+                try {
+                    candleSeries.update(payload.candles[payload.candles.length - 1]);
+                } catch {
+                    renderedChartKey = null;
+                    await loadChart(true);
+                    return;
+                }
             }
+
+            chartContainer.dataset.renderedSymbol = symbol;
+            chartContainer.dataset.renderedInterval = interval;
         } catch (error) {
-            showError(error.message);
+            if (sequence === requestSequence && symbol === selectedSymbol && interval === selectedInterval) {
+                showError(error.message);
+            }
+        } finally {
+            --chartRequestsInFlight;
         }
     };
 
@@ -249,18 +278,7 @@
     };
 
     const refreshMarket = async (fitContent = false) => {
-        if (marketRefreshInProgress) {
-            return;
-        }
-
-        marketRefreshInProgress = true;
-
-        try {
-            await loadPrices();
-            await loadChart(fitContent);
-        } finally {
-            marketRefreshInProgress = false;
-        }
+        await Promise.all([loadPrices(), loadChart(fitContent)]);
     };
 
     const tradeSymbol = document.getElementById('trade-symbol');
