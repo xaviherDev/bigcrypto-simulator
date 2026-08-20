@@ -21,7 +21,7 @@ final class AiBotEngine
         private readonly BotAlertService $alerts,
         private readonly AiMarketContextBuilder $contextBuilder = new AiMarketContextBuilder(),
         private readonly string $provider = 'gemini',
-        private readonly string $model = 'gemini-2.5-flash-lite',
+        private readonly string $model = 'gemini-3.5-flash-lite',
         private readonly int $dailyLimit = 600,
     ) {
     }

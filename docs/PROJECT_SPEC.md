@@ -63,7 +63,7 @@ conversión entre ambas monedas.
 
 ## Bot IA
 
-- Proveedor inicial: Gemini; modelo por defecto: `gemini-2.5-flash-lite`.
+- Proveedor inicial: Gemini; modelo por defecto: `gemini-3.5-flash-lite`.
 - Marcos analizados simultáneamente: 1m, 5m, 15m y 1h.
 - Salida estructurada: BUY, SELL o HOLD; confianza, riesgo y justificación.
 - El umbral de confianza es configurable entre 1 y 10 y utiliza 7 por defecto.

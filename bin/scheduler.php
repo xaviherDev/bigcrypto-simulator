@@ -55,7 +55,7 @@ try {
         $botTrading,
         new BotAlertService($pdo),
         provider: Env::string('AI_PROVIDER', 'gemini'),
-        model: Env::string('AI_MODEL', 'gemini-2.5-flash-lite'),
+        model: Env::string('AI_MODEL', 'gemini-3.5-flash-lite'),
         dailyLimit: Env::int('AI_DAILY_REQUEST_LIMIT', 600),
     ))->run(
         $prices,

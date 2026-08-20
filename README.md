@@ -49,7 +49,7 @@ En producción deben configurarse en `.env` antes de crear ese usuario.
 - Solo un bot activo por usuario y criptoactivo, y solo un Bot IA activo por usuario.
 - Modos `ALERT` (confirmación humana) y `AUTO` (ejecución automática).
 - Alertas visuales y sonoras con caducidad de 15 minutos.
-- Bot IA con Gemini 2.5 Flash-Lite: analiza 1m, 5m, 15m y 1h cada 15 minutos y devuelve BUY, SELL o HOLD, confianza, riesgo y justificación.
+- Bot IA con Gemini 3.5 Flash-Lite: analiza 1m, 5m, 15m y 1h cada 15 minutos y devuelve BUY, SELL o HOLD, confianza, riesgo y justificación.
 - Bot conservador con umbral de precio, cruce de SMA o ruptura de soporte/resistencia.
 - Stop Loss y Take Profit obligatorios y salida por señal opuesta elegible.
 - Al detener un bot se liquida su posición y se devuelve su saldo a la cuenta.
@@ -157,7 +157,7 @@ directamente al archivo local `.env`:
 
 ```dotenv
 AI_PROVIDER=gemini
-AI_MODEL=gemini-2.5-flash-lite
+AI_MODEL=gemini-3.5-flash-lite
 GEMINI_API_KEY=TU_CLAVE_PRIVADA
 AI_ANALYSIS_INTERVAL_MINUTES=15
 AI_DAILY_REQUEST_LIMIT=600
@@ -165,6 +165,13 @@ AI_DAILY_REQUEST_LIMIT=600
 
 Sin clave, el trading manual, gráficos, órdenes y Bot Conservador funcionan. El
 Bot IA adopta la decisión segura `HOLD` y registra el error.
+
+La conexión puede comprobarse sin crear un bot ni ejecutar operaciones. Este
+diagnóstico consume una única solicitud:
+
+```bash
+/Applications/MAMP/bin/php/php8.4.17/bin/php bin/check-ai.php BTCUSDT
+```
 
 ## Automatización sin worker permanente
 

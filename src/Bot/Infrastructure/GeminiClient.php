@@ -23,7 +23,7 @@ final class GeminiClient
     {
         return new self(
             Env::string('GEMINI_API_KEY'),
-            Env::string('AI_MODEL', 'gemini-2.5-flash-lite'),
+            Env::string('AI_MODEL', 'gemini-3.5-flash-lite'),
         );
     }
 
@@ -76,7 +76,15 @@ final class GeminiClient
         }
 
         if ($status !== 200 || !is_array($response)) {
-            throw new BotException(sprintf('Gemini respondió con estado HTTP %d.', $status));
+            $providerMessage = is_array($response) && is_string($response['error']['message'] ?? null)
+                ? mb_substr(trim((string) $response['error']['message']), 0, 500)
+                : null;
+
+            throw new BotException(sprintf(
+                'Gemini respondió con estado HTTP %d%s.',
+                $status,
+                $providerMessage === null || $providerMessage === '' ? '' : ': ' . $providerMessage,
+            ));
         }
 
         $text = $response['candidates'][0]['content']['parts'][0]['text'] ?? null;
@@ -109,7 +117,6 @@ final class GeminiClient
                 'parts' => [['text' => json_encode($prompt, JSON_THROW_ON_ERROR)]],
             ]],
             'generationConfig' => [
-                'temperature' => 0.1,
                 'maxOutputTokens' => 300,
                 'responseMimeType' => 'application/json',
                 'responseSchema' => [
@@ -121,7 +128,6 @@ final class GeminiClient
                         'explanation' => ['type' => 'string'],
                     ],
                     'required' => ['decision', 'confidence', 'risk', 'explanation'],
-                    'additionalProperties' => false,
                 ],
             ],
         ];
