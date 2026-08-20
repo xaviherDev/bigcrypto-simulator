@@ -710,10 +710,11 @@ function jsonResponse(array $payload, int $status = 200): never
 
 function renderLanding(): void
 {
-    renderPage('Crypto Simulator', static function (): void {
+    renderPage('Inicio', static function (): void {
         ?>
         <div class="row align-items-center g-5 py-lg-5">
             <div class="col-lg-7">
+                <p class="text-info text-uppercase small fw-bold mb-2">BIGcrypto Simulator</p>
                 <span class="badge rounded-pill text-bg-warning mb-3">Paper trading educativo</span>
                 <h1 class="display-3 fw-bold lh-1 mb-4">Simula. Compara. Aprende.</h1>
                 <p class="lead text-secondary mb-4">Evalúa trading manual, reglas técnicas y señales de IA sin arriesgar capital real.</p>
@@ -752,6 +753,7 @@ function renderRegister(?string $error): void
             <div class="col-md-8 col-lg-6">
                 <div class="card bg-black text-light border-secondary shadow">
                     <div class="card-body p-4 p-lg-5">
+                        <p class="text-info text-uppercase small fw-bold mb-2">BIGcrypto Simulator</p>
                         <h1 class="h2 mb-1">Crear cuenta</h1>
                         <p class="text-secondary mb-4">Empieza con saldo completamente virtual.</p>
                         <?php if ($error !== null): ?>
@@ -797,6 +799,7 @@ function renderLogin(?string $error): void
             <div class="col-md-7 col-lg-5">
                 <div class="card bg-black text-light border-secondary shadow">
                     <div class="card-body p-4 p-lg-5">
+                        <p class="text-info text-uppercase small fw-bold mb-2">BIGcrypto Simulator</p>
                         <h1 class="h2 mb-1">Bienvenido</h1>
                         <p class="text-secondary mb-4">Accede a tu cartera virtual.</p>
                         <?php if ($error !== null): ?>
@@ -873,7 +876,7 @@ function renderDashboard(
         );
         ?>
         <nav class="navbar navbar-expand border-bottom border-secondary mb-4">
-            <a class="navbar-brand text-light fw-bold" href="/dashboard">Crypto Simulator</a>
+            <a class="navbar-brand text-light fw-bold" href="/dashboard">BIGcrypto Simulator</a>
             <div class="ms-auto d-flex align-items-center gap-3">
                 <span class="text-secondary d-none d-md-inline"><?= Escape::html((string) $account['name']) ?></span>
                 <form method="post" action="/logout">
@@ -1560,7 +1563,7 @@ function renderAiBotHistory(array $bot, array $decisions, array $alerts, array $
     renderPage('Decisiones del Bot IA', static function () use ($bot, $decisions, $alerts, $alertsById, $transactions, $usage): void {
         ?>
         <nav class="navbar navbar-expand border-bottom border-secondary mb-4">
-            <a class="navbar-brand text-light fw-bold" href="/dashboard">Crypto Simulator</a>
+            <a class="navbar-brand text-light fw-bold" href="/dashboard">BIGcrypto Simulator</a>
             <a class="btn btn-outline-light btn-sm ms-auto" href="/dashboard">Volver al panel</a>
         </nav>
 
@@ -1717,7 +1720,7 @@ function renderPage(string $title, callable $content): void
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="description" content="Simulador educativo de trading algorítmico con IA">
-        <title><?= Escape::html($title) ?> | Crypto Simulator</title>
+        <title><?= Escape::html($title) ?> | BIGcrypto Simulator</title>
         <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
         <link href="/assets/app.css?v=<?= (int) filemtime(__DIR__ . '/assets/app.css') ?>" rel="stylesheet">
     </head>
