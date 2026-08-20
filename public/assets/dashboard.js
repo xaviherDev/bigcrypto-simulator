@@ -163,6 +163,32 @@
                 applyPerformanceColor(roiOutput, botRoi);
             }
         });
+
+        document.querySelectorAll('[data-position-valuation]').forEach((position) => {
+            const price = Number(prices[position.dataset.symbol]);
+            const quantity = Number(position.dataset.quantity || 0);
+            const averagePrice = Number(position.dataset.averagePrice || 0);
+
+            if (!Number.isFinite(price)) {
+                return;
+            }
+
+            const invested = quantity * averagePrice;
+            const marketValue = quantity * price;
+            const pnl = marketValue - invested;
+            const change = invested > 0 ? (pnl / invested) * 100 : 0;
+            const currentPrice = position.querySelector('[data-position-current-price]');
+            const marketValueOutput = position.querySelector('[data-position-market-value]');
+            const pnlOutput = position.querySelector('[data-position-pnl]');
+            const changeOutput = position.querySelector('[data-position-change]');
+
+            currentPrice.textContent = formatPrice(price);
+            marketValueOutput.textContent = formatPrice(marketValue);
+            pnlOutput.textContent = formatPrice(pnl);
+            changeOutput.textContent = formatPercent(change);
+            applyPerformanceColor(pnlOutput, pnl);
+            applyPerformanceColor(changeOutput, change);
+        });
     };
 
     const loadPrices = async () => {

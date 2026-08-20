@@ -100,6 +100,9 @@ Documentación complementaria:
 - [Arquitectura técnica](docs/ARCHITECTURE.md)
 - [Especificación funcional aprobada](docs/PROJECT_SPEC.md)
 - [Despliegue en Plesk](docs/DEPLOYMENT_PLESK.md)
+- [Revisión de seguridad](docs/SECURITY_REVIEW.md)
+- [Sistema y resultados de pruebas](docs/TESTING.md)
+- [Trazabilidad de requisitos](docs/REQUIREMENTS_TRACEABILITY.md)
 - [Decisión arquitectónica](docs/adr/0001-modular-monolith.md)
 
 ## Requisitos

@@ -47,11 +47,17 @@ require dirname(__DIR__) . '/bootstrap/app.php';
 
 Session::start();
 
+header_remove('X-Powered-By');
 header('X-Content-Type-Options: nosniff');
 header('X-Frame-Options: DENY');
 header('Referrer-Policy: strict-origin-when-cross-origin');
+header('Cache-Control: no-store, private');
 header("Permissions-Policy: camera=(), microphone=(), geolocation=()");
-header("Content-Security-Policy: default-src 'self'; style-src 'self' https://cdn.jsdelivr.net; script-src 'self' https://cdn.jsdelivr.net; img-src 'self' data:; connect-src 'self'");
+header("Content-Security-Policy: default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; style-src 'self' https://cdn.jsdelivr.net; script-src 'self'; img-src 'self' data:; connect-src 'self'");
+
+if (Env::bool('SESSION_SECURE', true)) {
+    header('Strict-Transport-Security: max-age=31536000; includeSubDomains');
+}
 
 $pdo = Database::connection();
 $authSession = new AuthSession();
@@ -387,6 +393,7 @@ if ($path === '/register') {
                 (string) ($_POST['initial_balance'] ?? ''),
             );
             $authSession->login($userId);
+            Csrf::rotate();
             Session::flash('success', 'Cuenta creada correctamente. Tu simulación ya está preparada.');
             header('Location: /dashboard');
             exit;
@@ -413,6 +420,7 @@ if ($path === '/login') {
                 (string) ($_SERVER['REMOTE_ADDR'] ?? 'unknown'),
             );
             $authSession->login($user['id']);
+            Csrf::rotate();
             header('Location: /dashboard');
             exit;
         } catch (AuthException $exception) {
@@ -459,10 +467,13 @@ if ($path === '/dashboard') {
     $positions = $positionsStatement->fetchAll();
 
     $analyticsPositionsStatement = $pdo->prepare(
-        "SELECT symbol, owner_key, quantity_available, quantity_reserved, average_price
-         FROM portfolio
-         WHERE user_id = :user_id AND session_id = :session_id
-           AND (quantity_available > 0 OR quantity_reserved > 0)",
+        "SELECT p.symbol, p.owner_key, p.bot_config_id, p.quantity_available,
+                p.quantity_reserved, p.average_price, b.name AS bot_name
+         FROM portfolio p
+         LEFT JOIN bot_config b ON b.id = p.bot_config_id
+         WHERE p.user_id = :user_id AND p.session_id = :session_id
+           AND (p.quantity_available > 0 OR p.quantity_reserved > 0)
+         ORDER BY p.symbol, p.owner_key",
     );
     $analyticsPositionsStatement->execute(['user_id' => $userId, 'session_id' => $account['session_id']]);
     $analyticsPositions = $analyticsPositionsStatement->fetchAll();
@@ -875,6 +886,50 @@ function renderDashboard(
                         <a class="text-secondary" href="https://www.tradingview.com/" target="_blank" rel="noopener noreferrer">Gráficos por TradingView</a>
                     </div>
                 </div>
+            </div>
+        </section>
+        <section class="card bg-black text-light border-secondary mt-4" aria-labelledby="position-valuation-heading">
+            <div class="card-body p-4">
+                <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
+                    <div>
+                        <p class="text-info text-uppercase small fw-bold mb-1">Cartera valorada en tiempo real</p>
+                        <h2 class="h4 mb-0" id="position-valuation-heading">Detalle de posiciones</h2>
+                    </div>
+                    <span class="small text-secondary">El coste invertido incluye las comisiones de compra</span>
+                </div>
+                <?php if ($analyticsPositions === []): ?>
+                    <p class="text-secondary mb-0">Todavía no hay posiciones abiertas para valorar.</p>
+                <?php else: ?>
+                    <div class="table-responsive">
+                        <table class="table table-dark table-hover align-middle mb-0 position-valuation-table">
+                            <thead><tr><th>Activo</th><th>Origen</th><th>Cantidad</th><th>Precio medio</th><th>Invertido</th><th>Precio actual</th><th>Valor actual</th><th>PnL latente</th><th>Variación</th></tr></thead>
+                            <tbody>
+                            <?php foreach ($analyticsPositions as $valuationPosition): ?>
+                                <?php
+                                $totalQuantity = bcadd((string) $valuationPosition['quantity_available'], (string) $valuationPosition['quantity_reserved'], 12);
+                                $investedAmount = bcmul($totalQuantity, (string) $valuationPosition['average_price'], 8);
+                                ?>
+                                <tr data-position-valuation
+                                    data-symbol="<?= Escape::html((string) $valuationPosition['symbol']) ?>"
+                                    data-quantity="<?= Escape::html($totalQuantity) ?>"
+                                    data-average-price="<?= Escape::html((string) $valuationPosition['average_price']) ?>">
+                                    <th><?= Escape::html(str_replace('USDT', '', (string) $valuationPosition['symbol'])) ?></th>
+                                    <td><?= $valuationPosition['bot_config_id'] === null
+                                        ? '<span class="badge text-bg-secondary">Manual</span>'
+                                        : '<span class="badge text-bg-info">' . Escape::html((string) ($valuationPosition['bot_name'] ?? 'Bot')) . '</span>' ?></td>
+                                    <td><?= Escape::html(rtrim(rtrim(number_format((float) $totalQuantity, 8, '.', ''), '0'), '.')) ?></td>
+                                    <td>$<?= number_format((float) $valuationPosition['average_price'], 2, ',', '.') ?></td>
+                                    <td>$<?= number_format((float) $investedAmount, 2, ',', '.') ?></td>
+                                    <td data-position-current-price>Calculando…</td>
+                                    <td data-position-market-value>Calculando…</td>
+                                    <td data-position-pnl>Calculando…</td>
+                                    <td data-position-change>Calculando…</td>
+                                </tr>
+                            <?php endforeach; ?>
+                            </tbody>
+                        </table>
+                    </div>
+                <?php endif; ?>
             </div>
         </section>
         <section class="mt-4" aria-labelledby="bots-heading">
@@ -1339,7 +1394,7 @@ function renderPage(string $title, callable $content): void
         <meta name="description" content="Simulador educativo de trading algorítmico con IA">
         <title><?= Escape::html($title) ?> | Crypto Simulator</title>
         <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
-        <link href="/assets/app.css" rel="stylesheet">
+        <link href="/assets/app.css?v=<?= (int) filemtime(__DIR__ . '/assets/app.css') ?>" rel="stylesheet">
     </head>
     <body class="bg-dark text-light min-vh-100">
         <main class="container py-4 py-lg-5">

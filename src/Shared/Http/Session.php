@@ -14,6 +14,9 @@ final class Session
             return;
         }
 
+        ini_set('session.use_strict_mode', '1');
+        ini_set('session.use_only_cookies', '1');
+        ini_set('session.cookie_httponly', '1');
         session_name('crypto_simulator_session');
         session_set_cookie_params([
             'lifetime' => 0,
@@ -40,4 +43,3 @@ final class Session
         return is_string($value) ? $value : null;
     }
 }
-
