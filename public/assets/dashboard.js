@@ -118,6 +118,7 @@
 
         const cashBalance = Number(metrics.dataset.cashBalance || 0);
         const botsCash = Number(metrics.dataset.botsCash || 0);
+        const pendingBuyReserve = Number(metrics.dataset.pendingBuyReserve || 0);
         const initialBalance = Number(metrics.dataset.initialBalance || 0);
         let marketValue = 0;
         let unrealizedPnl = 0;
@@ -133,7 +134,7 @@
             }
         });
 
-        const equity = cashBalance + botsCash + marketValue;
+        const equity = cashBalance + botsCash + pendingBuyReserve + marketValue;
         const roi = initialBalance > 0 ? ((equity - initialBalance) / initialBalance) * 100 : 0;
         const equityElement = document.getElementById('metric-equity');
         const pnlElement = document.getElementById('metric-unrealized-pnl');

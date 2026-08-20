@@ -864,6 +864,13 @@ function renderDashboard(
             array_map(static fn (array $bot): string => (string) $bot['symbol'], $activeBots),
             true,
         );
+        $pendingBuyReserve = array_reduce(
+            $pendingOrders,
+            static fn (float $total, array $order): float => $total + (
+                $order['side'] === 'BUY' ? (float) $order['reserved_quote'] : 0.0
+            ),
+            0.0,
+        );
         ?>
         <nav class="navbar navbar-expand border-bottom border-secondary mb-4">
             <a class="navbar-brand text-light fw-bold" href="/dashboard">Crypto Simulator</a>
@@ -931,6 +938,7 @@ function renderDashboard(
         <div class="row g-3 mt-1" id="portfolio-metrics"
              data-cash-balance="<?= Escape::html((string) $account['cash_balance']) ?>"
              data-bots-cash="<?= Escape::html((string) $account['bots_cash_balance']) ?>"
+             data-pending-buy-reserve="<?= Escape::html(number_format($pendingBuyReserve, 8, '.', '')) ?>"
              data-initial-balance="<?= Escape::html((string) $account['initial_balance']) ?>">
             <div class="col-6 col-lg-3"><div class="card bg-black text-light border-secondary h-100"><div class="card-body">
                 <p class="text-secondary mb-1">Patrimonio total</p><p class="h3 mb-0" id="metric-equity">Calculando…</p>

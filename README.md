@@ -62,6 +62,7 @@ En producción deben configurarse en `.env` antes de crear ese usuario.
 ### Analítica
 
 - Patrimonio total, PnL no realizado, ROI global y comisiones acumuladas.
+- El patrimonio conserva el efectivo reservado por órdenes de compra pendientes; una reserva no genera pérdidas hasta que la orden se ejecuta.
 - ROI y Win Rate por bot.
 - Posiciones, órdenes pendientes e historial de transacciones.
 - Separación contable entre efectivo general, efectivo de bots y activos en cartera.

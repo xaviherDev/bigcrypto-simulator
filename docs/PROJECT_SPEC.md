@@ -28,7 +28,7 @@ conversión entre ambas monedas.
 - Las órdenes Limit y Stop Loss son GTC: no caducan automáticamente y solo
   terminan al ejecutarse, cancelarse o realizar un Hard Reset.
 - Bot IA multitemporal y Bot Conservador basado en una regla seleccionable.
-- Dashboard con equity, PnL, ROI, comisiones, operaciones y rendimiento por bot.
+- Dashboard con equity, PnL, ROI, comisiones, operaciones y rendimiento por bot. El equity incluye el efectivo reservado por compras pendientes.
 
 ## Reglas de bots
 
