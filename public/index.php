@@ -510,7 +510,6 @@ if ($path === '/bots/ai/history' && $method === 'GET') {
     $usageStatement = $pdo->prepare('SELECT request_count FROM ai_usage_daily WHERE usage_date = :usage_date');
     $usageStatement->execute(['usage_date' => $usageDate]);
     $requestCount = (int) ($usageStatement->fetchColumn() ?: 0);
-    $dailyLimit = max(1, Env::int('AI_DAILY_REQUEST_LIMIT', 600));
     $provider = Env::string('AI_PROVIDER', 'gemini');
     $model = Env::string('AI_MODEL', 'gemini-3.5-flash-lite');
     $tokenStatement = $pdo->prepare(
@@ -540,9 +539,6 @@ if ($path === '/bots/ai/history' && $method === 'GET') {
         [
             'date' => $usageDate,
             'requests' => $requestCount,
-            'limit' => $dailyLimit,
-            'remaining' => max(0, $dailyLimit - $requestCount),
-            'remaining_percent' => max(0.0, min(100.0, (($dailyLimit - $requestCount) / $dailyLimit) * 100)),
             'provider' => $provider,
             'model' => $model,
             ...$tokenUsage,
@@ -1542,12 +1538,9 @@ function renderAiBotHistory(array $bot, array $decisions, array $alerts, array $
             <div class="col-12"><h2 class="h4 mb-0" id="ai-consumption-heading">Consumo de IA hoy <span class="small text-secondary">(UTC)</span></h2></div>
             <div class="col-md-4">
                 <article class="card bg-black text-light border-info h-100"><div class="card-body">
-                    <p class="text-secondary mb-1">Peticiones internas</p>
-                    <p class="display-6 fw-semibold mb-2"><?= (int) $usage['requests'] ?> <span class="fs-6 text-secondary">de <?= (int) $usage['limit'] ?></span></p>
-                    <div class="progress" role="progressbar" aria-label="Cuota diaria restante" aria-valuenow="<?= number_format((float) $usage['remaining_percent'], 0, '.', '') ?>" aria-valuemin="0" aria-valuemax="100">
-                        <div class="progress-bar bg-info" style="width: <?= number_format((float) $usage['remaining_percent'], 2, '.', '') ?>%"></div>
-                    </div>
-                    <p class="small text-secondary mt-2 mb-0"><?= (int) $usage['remaining'] ?> peticiones disponibles · <?= number_format((float) $usage['remaining_percent'], 1, ',', '.') ?>% restante</p>
+                    <p class="text-secondary mb-1">Peticiones enviadas</p>
+                    <p class="display-6 fw-semibold mb-2"><?= (int) $usage['requests'] ?></p>
+                    <p class="small text-secondary mb-0">Solicitudes registradas hoy por la integración.</p>
                 </div></article>
             </div>
             <div class="col-md-4">
@@ -1563,9 +1556,6 @@ function renderAiBotHistory(array $bot, array $decisions, array $alerts, array $
                     <p class="h5 mb-2"><?= Escape::html((string) $usage['provider']) ?></p>
                     <p class="small text-secondary mb-0"><?= Escape::html((string) $usage['model']) ?></p>
                 </div></article>
-            </div>
-            <div class="col-12">
-                <div class="alert alert-info mb-0 small"><strong>Cómo interpretar la cuota:</strong> el porcentaje corresponde al límite preventivo configurado en esta plataforma. Gemini informa de los tokens consumidos por petición, pero no ofrece un contador contractual fiable de “tokens restantes” de la capa gratuita.</div>
             </div>
         </section>
 

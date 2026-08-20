@@ -51,7 +51,7 @@ En producción deben configurarse en `.env` antes de crear ese usuario.
 - Alertas visuales y sonoras con caducidad de 15 minutos.
 - Bot IA con Gemini 3.5 Flash-Lite: analiza 1m, 5m, 15m y 1h cada 15 minutos y devuelve BUY, SELL o HOLD, confianza, riesgo y justificación.
 - Vista de auditoría por Bot IA con las últimas 100 evaluaciones, su respuesta normalizada, confianza, riesgo y resultado: HOLD, alerta, rechazo/aceptación o compraventa virtual ejecutada.
-- Panel de consumo IA con peticiones usadas/restantes según el límite preventivo interno y tokens reales procesados comunicados por Gemini. Google no facilita un contador contractual exacto de tokens restantes de la capa gratuita.
+- Panel de consumo IA con peticiones enviadas y tokens reales procesados comunicados por Gemini, sin estimar una cuota restante que el proveedor no expone en la respuesta de la API.
 - Bot conservador con umbral de precio, cruce de SMA o ruptura de soporte/resistencia.
 - Stop Loss y Take Profit obligatorios y salida por señal opuesta elegible.
 - Al detener un bot se liquida su posición y se devuelve su saldo a la cuenta.
