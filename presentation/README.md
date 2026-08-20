@@ -3,7 +3,8 @@
 Material preparado para elaborar la presentación:
 
 - [`NOTEBOOKLM_SOURCE.md`](NOTEBOOKLM_SOURCE.md): fuente editable, guion y prompt.
-- [`BIGcrypto_NotebookLM_Source.pdf`](BIGcrypto_NotebookLM_Source.pdf): dossier visual listo para subir a NotebookLM.
+- [`BIGcrypto_NotebookLM_Source.pdf`](BIGcrypto_NotebookLM_Source.pdf): dossier visual de 13 páginas listo para subir a NotebookLM, con diagramas y capturas del entorno demo.
+- [`assets/`](assets/): capturas reutilizables del dashboard, cartera, bots y auditoría de IA.
 
 El archivo definitivo de diapositivas o su enlace público verificable se añadirá
 en esta misma carpeta después de generar y revisar la presentación.

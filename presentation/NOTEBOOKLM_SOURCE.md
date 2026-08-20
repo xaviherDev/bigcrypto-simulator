@@ -211,3 +211,15 @@ Genera una presentación académica en español de 12 diapositivas para defender
 - Captura de PHPUnit y del despliegue Git/Plesk como evidencia de calidad.
 
 Las capturas definitivas deben realizarse después de activar el dominio y HTTPS para evitar mostrar errores o datos provisionales.
+
+## 17. Evidencia visual disponible
+
+El dossier PDF incorpora capturas limpias del entorno local de demostración con datos simulados:
+
+- Dashboard, precios, velas, patrimonio, PnL, ROI y posición BTC valorada.
+- Bot IA activo, exclusividad frente al Bot Conservador y presupuesto independiente.
+- Operativa manual y reserva de una orden Limit pendiente.
+- Historial de actividad con decisión, confianza, riesgo y explicación.
+- Vista de auditoría del Bot IA con solicitudes, tokens procesados y resultado HOLD.
+
+Los archivos originales están disponibles en `presentation/assets/` para reutilizarlos en las diapositivas. No muestran contraseñas, credenciales MySQL ni la clave de Gemini.
