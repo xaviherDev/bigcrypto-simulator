@@ -6,8 +6,8 @@ programada de corta duración. No necesita un worker activo permanentemente.
 ## 1. Preparar el dominio
 
 1. Crear el dominio o subdominio en Plesk.
-2. Subir o clonar el repositorio, por ejemplo en `httpdocs/crypto-simulator`.
-3. Configurar **Document root** como `httpdocs/crypto-simulator/public`.
+2. Desplegar el repositorio completo en `httpdocs` mediante la extensión Git.
+3. Configurar **Document root** como `httpdocs/public`.
 4. Seleccionar PHP 8.4 y activar HTTPS con Let's Encrypt.
 
 Solo `public/` debe quedar expuesto por HTTP. Así `.env`, `src/`, `database/` y
@@ -61,7 +61,7 @@ AI_PROVIDER=gemini
 AI_MODEL=gemini-3.5-flash-lite
 GEMINI_API_KEY=CLAVE_PRIVADA_DE_GEMINI
 AI_ANALYSIS_INTERVAL_MINUTES=15
-AI_DAILY_REQUEST_LIMIT=600
+AI_DAILY_REQUEST_LIMIT=480
 
 SCHEDULER_LOCK_NAME=crypto_simulator_scheduler
 SCHEDULER_LOCK_TIMEOUT_SECONDS=0
@@ -83,11 +83,8 @@ El comando es idempotente y no duplica al usuario.
 ## 6. Programar el scheduler
 
 En **Sitios web y dominios > Tareas programadas**, crear una tarea **cada minuto**
-de tipo **Ejecutar un comando**:
-
-```bash
-/opt/plesk/php/8.4/bin/php /var/www/vhosts/DOMINIO/httpdocs/crypto-simulator/bin/scheduler.php
-```
+de tipo **Ejecutar un script PHP**. Seleccionar PHP 8.4, usar la ruta relativa
+`httpdocs/bin/scheduler.php` y configurar la expresión cron `* * * * *`.
 
 No añadir `while`, `sleep`, Supervisor ni servicios permanentes. El proceso
 trabaja unos segundos y finaliza. `GET_LOCK` de MySQL evita solapamientos.

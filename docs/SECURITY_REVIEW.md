@@ -54,7 +54,7 @@ Resultado: **no se encontraron avisos de vulnerabilidad conocidos**.
 - Mantener PHP, MySQL y dependencias actualizados y repetir `composer audit`.
 - Proteger Plesk con MFA y limitar el acceso administrativo.
 - La aplicación no implementa MFA o CAPTCHA para usuarios; el límite global de
-  10 cuentas y el rate limiting reducen el riesgo en este proyecto académico.
+  5 cuentas y el rate limiting reducen el riesgo en este proyecto académico.
 - La disponibilidad depende de Binance y Gemini; los fallos no comprometen
   saldos reales y el Bot IA degrada a HOLD.
 - No registrar `.env`, cabeceras de autenticación ni respuestas completas que

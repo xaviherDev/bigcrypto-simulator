@@ -1,6 +1,12 @@
 # Presentación del TFM
 
-En esta carpeta se incluirá el archivo final o su enlace público verificable.
+Material preparado para elaborar la presentación:
+
+- [`NOTEBOOKLM_SOURCE.md`](NOTEBOOKLM_SOURCE.md): fuente editable, guion y prompt.
+- [`BIGcrypto_NotebookLM_Source.pdf`](BIGcrypto_NotebookLM_Source.pdf): dossier visual listo para subir a NotebookLM.
+
+El archivo definitivo de diapositivas o su enlace público verificable se añadirá
+en esta misma carpeta después de generar y revisar la presentación.
 
 Guion recomendado (10–12 diapositivas):
 

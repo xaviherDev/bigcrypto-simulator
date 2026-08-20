@@ -57,7 +57,7 @@ En producción deben configurarse en `.env` antes de crear ese usuario.
 - Bot conservador con umbral de precio, cruce de SMA o ruptura de soporte/resistencia.
 - Stop Loss y Take Profit obligatorios y salida por señal opuesta elegible.
 - Al detener un bot se liquida su posición y se devuelve su saldo a la cuenta.
-- Límite interno de 600 solicitudes IA/día, caché y decisión segura `HOLD` ante errores o cuota agotada.
+- Límite interno de 480 solicitudes IA/día, caché y decisión segura `HOLD` ante errores o cuota agotada.
 
 ### Analítica
 
@@ -168,7 +168,7 @@ AI_PROVIDER=gemini
 AI_MODEL=gemini-3.5-flash-lite
 GEMINI_API_KEY=TU_CLAVE_PRIVADA
 AI_ANALYSIS_INTERVAL_MINUTES=15
-AI_DAILY_REQUEST_LIMIT=600
+AI_DAILY_REQUEST_LIMIT=480
 ```
 
 Sin clave, el trading manual, gráficos, órdenes y Bot Conservador funcionan. El

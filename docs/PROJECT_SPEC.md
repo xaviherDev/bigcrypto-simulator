@@ -75,7 +75,7 @@ conversión entre ambas monedas.
   ejecutar la operación al precio vigente.
 - Análisis cada 15 minutos.
 - Caché compartida por símbolo y ventana temporal.
-- Límite diario configurable de 600 solicitudes.
+- Límite diario preventivo de 480 solicitudes.
 - Ante cuota agotada, error o respuesta inválida: HOLD y registro del motivo.
 - Cada evaluación queda auditada como `AI_DECISION`, enlazada con la alerta u orden que haya generado. La vista de detalle permite revisar confianza, riesgo, explicación, respuesta del usuario a la alerta y operación virtual resultante.
 - El consumo muestra las solicitudes enviadas y suma los tokens de entrada/salida informados por `usageMetadata`; no estima una cuota restante del proveedor.

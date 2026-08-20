@@ -24,7 +24,7 @@ Después se importa `database/schema.sql` en `crypto_simulator_test`.
 Resultado verificado contra MySQL de MAMP:
 
 ```text
-OK (35 tests, 163 assertions)
+OK (37 tests, 178 assertions)
 ```
 
 ## Cobertura funcional
