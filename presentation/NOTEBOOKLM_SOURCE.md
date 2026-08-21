@@ -138,7 +138,7 @@ Controles implementados y revisados:
 - Cabeceras contra clickjacking, MIME sniffing y caché de datos privados.
 - `.env`, credenciales MySQL y clave Gemini fuera del repositorio y del directorio público.
 
-La revisión estática no detectó vulnerabilidades críticas o altas dentro de su alcance. La auditoría de Composer no encontró avisos conocidos. El pentest externo y la validación final de TLS corresponden a la fase posterior al despliegue público.
+La revisión estática no detectó vulnerabilidades críticas o altas dentro de su alcance. La auditoría de Composer no encontró avisos conocidos. Esta revisión no sustituye un pentest externo.
 
 ## 11. Pruebas y calidad
 
@@ -166,8 +166,8 @@ También se verificaron precios y velas reales de Binance, una respuesta estruct
 - Composer instalado en modo producción.
 - `.env` con permisos 600.
 - Scheduler de Plesk activo cada minuto.
-- Dominio previsto: https://bigcrypto.nivei.es
-- Pendiente: crear el registro DNS en IONOS, emitir el certificado Let's Encrypt y ejecutar el smoke test público.
+- Aplicación pública: https://bigcrypto.nivei.es/
+- DNS configurado, certificado HTTPS activo y smoke test HTTP superado.
 
 Solo `httpdocs/public` se expone por HTTP. El código completo se despliega en `httpdocs`.
 
@@ -181,7 +181,7 @@ Solo `httpdocs/public` se expone por HTTP. El código completo se despliega en `
 
 Posibles ampliaciones: backtesting histórico reproducible, métricas comparativas con mayor horizonte temporal, WebSockets, más indicadores, exportación de informes y evaluación sistemática de prompts/modelos.
 
-## 14. Guion recomendado de 12 diapositivas
+## 14. Guion recomendado de presentación detallada
 
 1. **BIGcrypto Simulator:** simulación financiera para comparar decisiones humanas, reglas e IA.
 2. **El problema:** experimentar con estrategias reales implica riesgo y poca trazabilidad.
@@ -198,7 +198,7 @@ Posibles ampliaciones: backtesting histórico reproducible, métricas comparativ
 
 ## 15. Prompt recomendado para NotebookLM
 
-Genera una presentación académica en español de 12 diapositivas para defender un Trabajo Final de Máster durante 10-12 minutos. La audiencia es un tribunal que debe comprender el valor técnico, la aplicación de IA, la seguridad y la calidad del proyecto BIGcrypto Simulator. Usa exclusivamente la información de las fuentes proporcionadas. Aplica un estilo moderno y profesional con fondo azul marino, acentos turquesa y cian, tipografía clara y poco texto por diapositiva. Prioriza diagramas, flujos y cifras verificables. Incluye la arquitectura, motor de paper trading, comparación Bot IA/Bot Conservador, control de cuota 480/500 RPD, seguridad OWASP, pruebas y despliegue Plesk. No inventes ROI, win rate, precisión predictiva ni resultados financieros. Deja claro que solo usa capital virtual y que no ofrece asesoramiento financiero. Incluye notas breves del presentador y termina con limitaciones, aprendizaje y evolución futura, no con una diapositiva genérica de agradecimiento.
+Genera una presentación académica, autocontenida y detallada en español, de entre 16 y 18 diapositivas, sobre BIGcrypto Simulator. Se publicará mediante una URL y será evaluada sin exposición oral, por lo que cada diapositiva debe explicar suficientemente su contenido. Incluye problema, objetivos, alcance, recorrido del usuario, arquitectura, paper trading, órdenes, contabilidad financiera, Bot Conservador, Bot IA, convivencia entre tipos en criptoactivos distintos, auditoría, cuota 480/500 RPD, scheduler, seguridad, pruebas, despliegue, conclusiones y limitaciones. Utiliza las capturas como evidencia, no inventes resultados financieros y deja claro que solo emplea capital virtual y no ofrece asesoramiento financiero. Incluye al final https://bigcrypto.nivei.es/ y https://github.com/xaviherDev/bigcrypto-simulator.
 
 ## 16. Material gráfico recomendado
 
@@ -210,14 +210,14 @@ Genera una presentación académica en español de 12 diapositivas para defender
 - Captura de la auditoría de decisiones IA.
 - Captura de PHPUnit y del despliegue Git/Plesk como evidencia de calidad.
 
-Las capturas definitivas deben realizarse después de activar el dominio y HTTPS para evitar mostrar errores o datos provisionales.
+El dominio y HTTPS ya están activos. Las capturas locales incluidas muestran una sesión de demostración con capital virtual.
 
 ## 17. Evidencia visual disponible
 
 El dossier PDF incorpora capturas limpias del entorno local de demostración con datos simulados:
 
 - Dashboard, precios, velas, patrimonio, PnL, ROI y posición BTC valorada.
-- Bot IA activo, exclusividad frente al Bot Conservador y presupuesto independiente.
+- Bot IA activo, convivencia con bots conservadores en otros activos y presupuesto independiente.
 - Operativa manual y reserva de una orden Limit pendiente.
 - Historial de actividad con decisión, confianza, riesgo y explicación.
 - Vista de auditoría del Bot IA con solicitudes, tokens procesados y resultado HOLD.

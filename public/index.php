@@ -862,7 +862,6 @@ function renderDashboard(
         $error,
     ): void {
         $hasActiveAi = array_any($activeBots, static fn (array $bot): bool => $bot['type'] === 'AI');
-        $hasActiveConservative = array_any($activeBots, static fn (array $bot): bool => $bot['type'] === 'CONSERVATIVE');
         $activeBotSymbols = array_fill_keys(
             array_map(static fn (array $bot): string => (string) $bot['symbol'], $activeBots),
             true,
@@ -1085,7 +1084,8 @@ function renderDashboard(
                             <p class="text-secondary">Cada 15 minutos analiza velas cerradas de 1m, 5m, 15m y 1h mediante Gemini. Devuelve una decisión BUY, SELL o HOLD, confianza, riesgo y una justificación técnica.</p>
                             <ul class="mb-0">
                                 <li>Solo puede existir un Bot IA activo por usuario.</li>
-                                <li>No puede convivir con un Bot Conservador activo.</li>
+                                <li>Puede convivir con bots conservadores en otros criptoactivos.</li>
+                                <li>No puede compartir criptoactivo con ningún otro bot.</li>
                                 <li>Opera únicamente si alcanza la confianza mínima configurada.</li>
                                 <li>Utiliza el porcentaje elegido del efectivo propio del bot.</li>
                             </ul>
@@ -1095,7 +1095,8 @@ function renderDashboard(
                             <p class="text-secondary">Cada minuto evalúa velas cerradas mediante una regla: umbral de precio, cruce de medias o soporte/resistencia.</p>
                             <ul class="mb-0">
                                 <li>Stop Loss y Take Profit son obligatorios.</li>
-                                <li>No puede convivir con un Bot IA activo.</li>
+                                <li>Puede convivir con el Bot IA si utilizan criptoactivos distintos.</li>
+                                <li>No puede compartir criptoactivo con ningún otro bot.</li>
                                 <li>Puede cerrar ante una señal técnica opuesta si se activa esa opción.</li>
                                 <li>Una condición mantenida no repite entradas: necesita una señal nueva.</li>
                             </ul>
@@ -1199,18 +1200,14 @@ function renderDashboard(
 
             <div class="row g-3 align-items-start">
                 <div class="col-xl-5">
-                    <?php if ($hasActiveAi || $hasActiveConservative): ?>
+                    <?php if ($hasActiveAi): ?>
                         <article class="card bg-black text-light border-secondary bot-creator-disabled" aria-labelledby="ai-creator-disabled-heading">
                             <div class="card-header p-3 d-flex justify-content-between align-items-center gap-2">
                                 <strong id="ai-creator-disabled-heading">Crear Bot IA</strong>
                                 <span class="badge text-bg-secondary">No disponible</span>
                             </div>
                             <div class="card-body">
-                                <p class="mb-0 text-secondary">
-                                    <?= $hasActiveConservative
-                                        ? 'El Bot IA y el Bot Conservador no pueden convivir. Detén los bots conservadores activos antes de configurar un Bot IA.'
-                                        : 'Ya existe un Bot IA activo. Detén el bot actual antes de configurar otro.' ?>
-                                </p>
+                                <p class="mb-0 text-secondary">Ya existe un Bot IA activo. Detén el bot actual antes de configurar otro.</p>
                             </div>
                         </article>
                     <?php else: ?>
@@ -1226,7 +1223,8 @@ function renderDashboard(
                                         <label class="form-label" for="ai-symbol">Activo</label>
                                         <select class="form-select" id="ai-symbol" name="symbol" required>
                                             <?php foreach (['BTC', 'ETH', 'SOL', 'BNB', 'XRP', 'DOGE'] as $asset): ?>
-                                                <option value="<?= $asset ?>USDT"><?= $asset ?></option>
+                                                <?php $symbolValue = $asset . 'USDT'; ?>
+                                                <option value="<?= $symbolValue ?>" <?= isset($activeBotSymbols[$symbolValue]) ? 'disabled' : '' ?>><?= $asset ?><?= isset($activeBotSymbols[$symbolValue]) ? ' · bot activo' : '' ?></option>
                                             <?php endforeach; ?>
                                         </select>
                                     </div>
@@ -1257,17 +1255,6 @@ function renderDashboard(
                     <?php endif; ?>
                 </div>
                 <div class="col-xl-7">
-                    <?php if ($hasActiveAi): ?>
-                        <article class="card bg-black text-light border-secondary bot-creator-disabled" aria-labelledby="conservative-creator-disabled-heading">
-                            <div class="card-header p-3 d-flex justify-content-between align-items-center gap-2">
-                                <strong id="conservative-creator-disabled-heading">Crear Bot Conservador</strong>
-                                <span class="badge text-bg-secondary">No disponible</span>
-                            </div>
-                            <div class="card-body">
-                                <p class="mb-0 text-secondary">El Bot IA y el Bot Conservador no pueden convivir. Detén el Bot IA activo antes de configurar un Bot Conservador.</p>
-                            </div>
-                        </article>
-                    <?php else: ?>
                     <details class="card bg-black text-light border-success">
                         <summary class="card-header p-3 fw-semibold">Crear Bot Conservador</summary>
                         <div class="card-body">
@@ -1333,7 +1320,6 @@ function renderDashboard(
                             </form>
                         </div>
                     </details>
-                    <?php endif; ?>
                 </div>
             </div>
         </section>

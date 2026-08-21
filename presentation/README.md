@@ -3,13 +3,13 @@
 Material preparado para elaborar la presentación:
 
 - [`NOTEBOOKLM_SOURCE.md`](NOTEBOOKLM_SOURCE.md): fuente editable, guion y prompt.
-- [`BIGcrypto_NotebookLM_Source.pdf`](BIGcrypto_NotebookLM_Source.pdf): dossier visual de 13 páginas listo para subir a NotebookLM, con diagramas y capturas del entorno demo.
+- [`BIGcrypto_NotebookLM_Source.pdf`](BIGcrypto_NotebookLM_Source.pdf): dossier visual listo para subir a NotebookLM, con diagramas y capturas del entorno demo.
 - [`assets/`](assets/): capturas reutilizables del dashboard, cartera, bots y auditoría de IA.
 
 El archivo definitivo de diapositivas o su enlace público verificable se añadirá
 en esta misma carpeta después de generar y revisar la presentación.
 
-Guion recomendado (10–12 diapositivas):
+Guion recomendado (16–18 diapositivas autocontenidas):
 
 1. Problema, objetivo y carácter educativo.
 2. Alcance y activos soportados.
@@ -25,6 +25,7 @@ Guion recomendado (10–12 diapositivas):
 Completar antes de entregar:
 
 ```text
-URL pública: PENDIENTE
+URL pública: https://bigcrypto.nivei.es/
+Repositorio: https://github.com/xaviherDev/bigcrypto-simulator
 Archivo local: PENDIENTE
 ```

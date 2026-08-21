@@ -123,24 +123,6 @@ final class CreateBot
                 throw new BotException('No se encontró una cuenta activa.');
             }
 
-            $oppositeType = $this->pdo->prepare(
-                "SELECT type FROM bot_config
-                 WHERE user_id = :user_id AND session_id = :session_id
-                   AND status = 'ACTIVE' AND type <> :type
-                 LIMIT 1",
-            );
-            $oppositeType->execute([
-                'user_id' => $userId,
-                'session_id' => $account['session_id'],
-                'type' => $type,
-            ]);
-
-            if ($oppositeType->fetchColumn() !== false) {
-                throw new BotException(
-                    'El Bot IA y el Bot Conservador no pueden estar activos al mismo tiempo. Detén el bot activo antes de cambiar de tipo.',
-                );
-            }
-
             if (bccomp($budget, (string) $account['cash_balance'], 8) > 0) {
                 throw new BotException('El presupuesto no puede superar el efectivo disponible.');
             }
@@ -207,7 +189,7 @@ final class CreateBot
 
             if ((int) ($error->errorInfo[1] ?? 0) === 1062) {
                 if ($type === 'AI') {
-                    throw new BotException('Solo se permite un Bot IA activo y un bot por criptoactivo.');
+                    throw new BotException('Solo se permite un Bot IA activo por usuario y un bot por criptoactivo.');
                 }
 
                 throw new BotException('Ya existe un bot activo para este criptoactivo.');
