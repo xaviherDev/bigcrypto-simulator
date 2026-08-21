@@ -1,15 +1,21 @@
-# Presentación del TFM
+# Presentación y demostración
 
-Material preparado para elaborar la presentación:
+## Recursos publicados
 
-- [`NOTEBOOKLM_SOURCE.md`](NOTEBOOKLM_SOURCE.md): fuente editable, guion y prompt.
-- [`BIGcrypto_NotebookLM_Source.pdf`](BIGcrypto_NotebookLM_Source.pdf): dossier visual listo para subir a NotebookLM, con diagramas y capturas del entorno demo.
+- [Presentación interactiva en Canva](https://canva.link/c6lptw2x24dvuce)
+- [Vídeo demostrativo en YouTube](https://youtu.be/DZTzOZKHN78)
+- [Aplicación en funcionamiento](https://bigcrypto.nivei.es/)
+- [Repositorio público](https://github.com/xaviherDev/bigcrypto-simulator)
+
+## Archivos del repositorio
+
+- [`SLIDES Javier Hernando Garcia.pdf`](SLIDES%20Javier%20Hernando%20Garcia.pdf): copia exportada de la presentación final.
+- [`NOTEBOOKLM_SOURCE.md`](NOTEBOOKLM_SOURCE.md): fuente editable, guion y prompt usados para preparar el contenido.
+- [`BIGcrypto_NotebookLM_Source.pdf`](BIGcrypto_NotebookLM_Source.pdf): dossier visual utilizado como fuente para NotebookLM.
 - [`assets/`](assets/): capturas reutilizables del dashboard, cartera, bots y auditoría de IA.
 
-El archivo definitivo de diapositivas o su enlace público verificable se añadirá
-en esta misma carpeta después de generar y revisar la presentación.
-
-Guion recomendado (16–18 diapositivas autocontenidas):
+La presentación está planteada como un documento autocontenido que puede
+consultarse sin exposición oral. Su estructura cubre:
 
 1. Problema, objetivo y carácter educativo.
 2. Alcance y activos soportados.
@@ -22,10 +28,6 @@ Guion recomendado (16–18 diapositivas autocontenidas):
 9. Automatización Plesk sin worker permanente.
 10. Pruebas, demostración y conclusiones.
 
-Completar antes de entregar:
-
-```text
-URL pública: https://bigcrypto.nivei.es/
-Repositorio: https://github.com/xaviherDev/bigcrypto-simulator
-Archivo local: PENDIENTE
-```
+Los valores financieros visibles proceden de una sesión de demostración con
+capital virtual y no representan resultados de inversión ni asesoramiento
+financiero.

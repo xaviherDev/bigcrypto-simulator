@@ -1,26 +1,28 @@
-# Crypto Simulator & AI Trading Assistant
+# BIGcrypto Simulator
 
 Aplicación web multiusuario de *paper trading* para comparar operativa manual,
 un bot conservador basado en reglas técnicas y un bot asistido por Inteligencia
 Artificial. Utiliza capital exclusivamente virtual y datos públicos de Binance;
 no conecta con cuentas de exchange ni permite operar con dinero real.
 
-Proyecto Final de Máster desarrollado con PHP 8.4, MySQL y JavaScript bajo una
-arquitectura de monolito modular.
+Está desarrollado con PHP 8.4, MySQL y JavaScript bajo una arquitectura de
+monolito modular, con automatización periódica y trazabilidad de las decisiones
+generadas por IA.
 
 > **Aviso educativo:** la equivalencia usada por el simulador es
 > `1 USDT = 1 USD virtual`. La aplicación no ofrece asesoramiento financiero.
 
-## Demostración y entregables
+## Aplicación y recursos
 
-- **Aplicación desplegada:** pendiente de añadir la URL pública tras el despliegue en Plesk.
+- **Aplicación desplegada:** [https://bigcrypto.nivei.es/](https://bigcrypto.nivei.es/)
+- **Código fuente:** [github.com/xaviherDev/bigcrypto-simulator](https://github.com/xaviherDev/bigcrypto-simulator)
+- **Presentación:** [Canva](https://canva.link/c6lptw2x24dvuce) · [PDF incluido en el repositorio](presentation/SLIDES%20Javier%20Hernando%20Garcia.pdf)
+- **Vídeo demostrativo:** [YouTube](https://youtu.be/DZTzOZKHN78)
 - **Usuario de prueba:** `demo@cryptosimulator.local`
 - **Contraseña de prueba:** `DemoTFM2026!`
-- **Presentación:** pendiente de añadir el enlace público o el archivo final en [`presentation/`](presentation/README.md).
-- **Vídeo explicativo:** pendiente de añadir la URL pública.
 
 Las credenciales anteriores son únicamente para una instalación de demostración.
-En producción deben configurarse en `.env` antes de crear ese usuario.
+En una instalación propia deben sustituirse en `.env` antes de crear el usuario.
 
 ## Funcionalidades principales
 
@@ -48,7 +50,8 @@ En producción deben configurarse en `.env` antes de crear ese usuario.
 
 - Presupuesto fijo independiente, descontado del efectivo general al activar el bot.
 - Solo un bot activo por usuario y criptoactivo, y solo un Bot IA activo por usuario.
-- Un usuario no puede mantener simultáneamente bots IA y conservadores: debe detener el tipo activo antes de configurar el otro.
+- El Bot IA y los bots conservadores pueden convivir si operan criptoactivos distintos.
+- Ningún criptoactivo puede estar controlado simultáneamente por dos bots del mismo usuario.
 - Modos `ALERT` (confirmación humana) y `AUTO` (ejecución automática).
 - Alertas visuales y sonoras con caducidad de 15 minutos.
 - Bot IA con Gemini 3.5 Flash-Lite: analiza 1m, 5m, 15m y 1h cada 15 minutos y devuelve BUY, SELL o HOLD, confianza, riesgo y justificación.
@@ -103,7 +106,8 @@ tests/          Pruebas unitarias y de integración
 Documentación complementaria:
 
 - [Arquitectura técnica](docs/ARCHITECTURE.md)
-- [Especificación funcional aprobada](docs/PROJECT_SPEC.md)
+- [Modelo de datos](docs/DATA_MODEL.md)
+- [Especificación funcional](docs/PROJECT_SPEC.md)
 - [Despliegue en Plesk](docs/DEPLOYMENT_PLESK.md)
 - [Revisión de seguridad](docs/SECURITY_REVIEW.md)
 - [Sistema y resultados de pruebas](docs/TESTING.md)
@@ -244,4 +248,4 @@ Nunca se publican `.env`, logs, credenciales MySQL ni la clave de Gemini.
 
 ## Licencia
 
-Proyecto académico distribuido bajo licencia MIT, según [`composer.json`](composer.json).
+Distribuido bajo [licencia MIT](LICENSE).

@@ -1,6 +1,6 @@
 # Revisión de seguridad
 
-Fecha de revisión: 20 de agosto de 2026.
+Fecha de revisión: 21 de agosto de 2026.
 
 ## Alcance
 
@@ -8,9 +8,9 @@ Revisión estática del código PHP/JavaScript, configuración web, esquema MySQ
 dependencias Composer y flujos sensibles: registro, autenticación, sesión,
 operaciones financieras, bots, alertas y Hard Reset.
 
-No sustituye una auditoría externa ni un pentest sobre el servidor público. La
-configuración de TLS, permisos, copias y firewall deberá verificarse tras el
-despliegue en Plesk.
+No sustituye una auditoría externa ni un pentest. La comprobación pública cubre
+TLS y cabeceras HTTP; la administración de Plesk, firewall, copias de seguridad
+y monitorización pertenecen a la operación del servidor.
 
 ## Controles verificados
 
@@ -28,9 +28,9 @@ despliegue en Plesk.
 | Doble ejecución | Bloqueo MySQL del scheduler y estados transaccionales | `bin/scheduler.php` |
 | Clickjacking | `X-Frame-Options: DENY` y `frame-ancestors 'none'` | cabeceras HTTP |
 | MIME sniffing | `X-Content-Type-Options: nosniff` | cabeceras HTTP |
-| Divulgación tecnológica | Se elimina la cabecera `X-Powered-By` | front controller |
+| Divulgación tecnológica | La aplicación elimina la firma de PHP; el servidor puede anunciar Plesk | front controller y configuración del hosting |
 | Caché de datos privados | `Cache-Control: no-store, private` | front controller |
-| Transporte | HSTS cuando `SESSION_SECURE=true` | front controller |
+| Transporte | HTTPS y HSTS cuando `SESSION_SECURE=true` | front controller y comprobación pública |
 | Secretos | `.env` ignorado; clave Gemini solo en backend | `.gitignore`, `GeminiClient.php` |
 | Cuota IA | Un bot IA por usuario, caché y límite interno diario | `AiBotEngine.php` |
 
@@ -50,11 +50,11 @@ Resultado: **no se encontraron avisos de vulnerabilidad conocidos**.
 
 ## Riesgos residuales y operación
 
-- Activar HTTPS y `SESSION_SECURE=true` antes de producción.
+- Mantener HTTPS y `SESSION_SECURE=true` en producción.
 - Mantener PHP, MySQL y dependencias actualizados y repetir `composer audit`.
 - Proteger Plesk con MFA y limitar el acceso administrativo.
 - La aplicación no implementa MFA o CAPTCHA para usuarios; el límite global de
-  5 cuentas y el rate limiting reducen el riesgo en este proyecto académico.
+  5 cuentas y el rate limiting reducen la superficie de exposición del registro.
 - La disponibilidad depende de Binance y Gemini; los fallos no comprometen
   saldos reales y el Bot IA degrada a HOLD.
 - No registrar `.env`, cabeceras de autenticación ni respuestas completas que
@@ -62,6 +62,8 @@ Resultado: **no se encontraron avisos de vulnerabilidad conocidos**.
 
 ## Estado
 
-No se han identificado vulnerabilidades críticas o altas en el alcance revisado.
-Los controles necesarios para un TFM y un despliegue de demostración están
-implementados; queda la verificación de infraestructura después de publicar.
+No se han identificado vulnerabilidades críticas o altas en el alcance de la
+revisión estática. La aplicación pública responde mediante HTTPS con CSP, HSTS,
+protección contra framing, `nosniff`, política de permisos restrictiva y cookies
+`Secure`, `HttpOnly` y `SameSite=Strict`. Este resultado debe reevaluarse tras
+cambios relevantes de código, dependencias o infraestructura.

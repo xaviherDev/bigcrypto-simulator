@@ -21,11 +21,16 @@ Después se importa `database/schema.sql` en `crypto_simulator_test`.
 /Applications/MAMP/bin/php/php8.4.17/bin/php vendor/bin/phpunit --testdox
 ```
 
-Resultado verificado contra MySQL de MAMP:
+Resultado de la última ejecución completa verificada contra MySQL de MAMP:
 
 ```text
-OK (37 tests, 178 assertions)
+OK (37 tests)
 ```
+
+Después de modificar reglas de dominio o persistencia debe repetirse la suite
+completa con `TEST_DB_DATABASE` disponible. Si la base no está accesible,
+PHPUnit marca las pruebas de integración como omitidas y ese resultado no debe
+interpretarse como una validación completa.
 
 ## Cobertura funcional
 
@@ -41,7 +46,8 @@ OK (37 tests, 178 assertions)
 
 - Registro, BCRYPT, sesión inicial y autenticación.
 - Límite y reserva de presupuestos de bots.
-- Exclusividad por activo, de Bot IA por usuario y entre bots IA/conservadores.
+- Exclusividad por activo, un único Bot IA por usuario y convivencia entre
+  tipos de bot cuando utilizan activos distintos.
 - Compra, venta, cierre, alertas y detención de bots.
 - Evaluación única de velas cerradas y salidas de riesgo.
 - Caché y ventana de ejecución del Bot IA.
@@ -76,7 +82,7 @@ El comando solo funciona con `APP_ENV=local`. Crea una alerta BUY si el bot no
 tiene posición o SELL si ya la tiene. El dashboard la detecta en un máximo de
 30 segundos; puede rechazarse para probar la interfaz sin ejecutar operaciones.
 
-## Pruebas antes de entregar
+## Lista de comprobación para una publicación
 
 1. Ejecutar PHPUnit y guardar una captura del resultado.
 2. Ejecutar `composer audit --no-dev --locked`.

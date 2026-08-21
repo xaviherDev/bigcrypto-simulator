@@ -3,6 +3,19 @@
 La aplicación se publica con Apache/Nginx administrados por Plesk y una tarea
 programada de corta duración. No necesita un worker activo permanentemente.
 
+## Entorno publicado
+
+- Aplicación: https://bigcrypto.nivei.es/
+- Repositorio: https://github.com/xaviherDev/bigcrypto-simulator
+- Rama desplegada: `main`
+- Ruta del proyecto: `httpdocs`
+- Document root: `httpdocs/public`
+- PHP: 8.4
+- Scheduler: `httpdocs/bin/scheduler.php` cada minuto
+
+Las credenciales y nombres reales de la base de datos no se documentan ni se
+versionan. Se mantienen exclusivamente en el `.env` del servidor.
+
 ## 1. Preparar el dominio
 
 1. Crear el dominio o subdominio en Plesk.
@@ -37,7 +50,7 @@ Copiar `.env.example` a `.env` y sustituir los valores:
 ```dotenv
 APP_ENV=production
 APP_DEBUG=false
-APP_URL=https://simulador.example.com
+APP_URL=https://bigcrypto.nivei.es
 APP_TIMEZONE=Europe/Madrid
 
 DB_HOST=localhost
@@ -129,3 +142,10 @@ composer install --no-dev --optimize-autoloader
 ```
 
 No se debe importar de nuevo `schema.sql` sobre una base con datos.
+
+Con el despliegue Git configurado en modo manual, el flujo habitual en Plesk es:
+
+1. **Pull now** para traer los commits de `main`.
+2. **Deploy now** para copiar el árbol actualizado a `httpdocs`.
+3. Ejecutar Composer únicamente si ha cambiado `composer.lock`.
+4. Revisar logs y ejecutar el smoke test de la sección anterior.

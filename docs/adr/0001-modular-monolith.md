@@ -6,9 +6,10 @@ Aceptada.
 
 ## Contexto
 
-El TFM tiene un plazo reducido, un único equipo de desarrollo y un despliegue
-PHP/MySQL administrado mediante Plesk. Aun así, contiene áreas funcionales con
-responsabilidades distintas.
+El proyecto lo mantiene un equipo reducido y se despliega sobre un entorno
+PHP/MySQL administrado mediante Plesk. Contiene áreas funcionales con
+responsabilidades distintas, pero no necesita la complejidad operativa de
+servicios distribuidos.
 
 ## Decisión
 
@@ -19,4 +20,3 @@ por negocio. Se usará Composer con autocarga PSR-4, sin framework backend.
 
 Se simplifican desarrollo y despliegue sin renunciar a límites internos claros.
 Los módulos podrán extraerse más adelante si existiera una necesidad real.
-

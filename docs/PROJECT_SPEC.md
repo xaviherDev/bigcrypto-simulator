@@ -1,6 +1,6 @@
-# Especificación funcional aprobada
+# Especificación funcional
 
-Fecha de cierre inicial: 17 de agosto de 2026.
+Versión funcional documentada: 21 de agosto de 2026.
 
 ## Objetivo
 
@@ -34,8 +34,10 @@ conversión entre ambas monedas.
 
 - Solo puede existir un bot activo por usuario y símbolo.
 - Cada usuario solo puede tener un Bot IA activo en total.
-- Los bots IA y conservadores son mutuamente excluyentes por usuario. Pueden existir varios conservadores en activos distintos, pero ningún Bot IA mientras estén activos, y viceversa.
-- Puede tener bots conservadores activos en otros símbolos.
+- El Bot IA y los bots conservadores pueden funcionar simultáneamente cuando
+  operan símbolos distintos.
+- Un símbolo ocupado por cualquier bot queda deshabilitado en los demás
+  configuradores hasta que ese bot se detenga.
 - Cada bot recibe un presupuesto fijo en USD virtuales, indicado por el usuario
   al crearlo y descontado inmediatamente del efectivo general.
 - El presupuesto mínimo de un bot es 100 USD virtuales y no puede superar el
@@ -135,11 +137,10 @@ velas cerradas.
 - Transacciones y bloqueos para saldos, reservas, registro y ejecución.
 - Secretos fuera del repositorio.
 
-## Entregables oficiales
+## Recursos públicos
 
-- README detallado y documentación dentro del repositorio.
-- Código en un repositorio público de GitHub.
-- Aplicación desplegada con URL pública.
-- Credenciales de una cuenta de prueba.
-- Presentación incluida o enlazada desde el README.
-- Vídeo público con explicación y captura de pantalla.
+- Aplicación: https://bigcrypto.nivei.es/
+- Código fuente: https://github.com/xaviherDev/bigcrypto-simulator
+- Presentación: https://canva.link/c6lptw2x24dvuce
+- Vídeo demostrativo: https://youtu.be/DZTzOZKHN78
+- Credenciales de demostración: publicadas en el README del repositorio.
